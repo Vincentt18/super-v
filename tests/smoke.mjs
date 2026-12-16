@@ -69,12 +69,12 @@ await send('Runtime.enable'); await send('Network.enable'); await send('Page.ena
 
 const hudState = `(() => {
   const rect = el => el.getBoundingClientRect(), visible = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
-  const left = document.querySelector('.hud-top>.hud-box'), row = document.querySelector('.hud-right'), actions = document.querySelector('.hud-actions');
+  const left = document.querySelector('.hud-top>.hud-box'), row = document.querySelector('.hud-right'), actions = document.querySelector('.hud-actions'), hint = document.querySelector('#hudHint');
   const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
   const boxes = [...row.children].filter(visible);
   return {label: document.querySelector('#levelLabel').textContent, width: Math.round(rect(row).width),
     spire: document.querySelector('#hud').classList.contains('spire'),
-    overlap: [hit(rect(left), rect(row)) && 'score box / top row', hit(rect(left), rect(actions)) && 'score box / pause buttons', hit(rect(row), rect(actions)) && 'top row / pause buttons'].filter(Boolean),
+    overlap: [hit(rect(left), rect(row)) && 'score box / top row', hit(rect(left), rect(actions)) && 'score box / pause buttons', hit(rect(row), rect(actions)) && 'top row / pause buttons', hint.textContent.trim() && hit(rect(hint), rect(actions)) && 'hint / pause buttons'].filter(Boolean),
     cut: boxes.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 14)),
     shown: boxes.map(b => b.querySelector('.hud-label').textContent)};
 })()`;
@@ -114,6 +114,14 @@ try {
       check(samples.every(s => s.spire === (i === 3)), `${view.name}: realm ${i + 1} uses the ${i === 3 ? 'Spire' : 'normal'} HUD layout`);
       check(first.overlap.length === 0, `${view.name}: realm ${i + 1} HUD does not overlap`, first.overlap.join(', '));
       check(first.cut.length === 0, `${view.name}: realm ${i + 1} HUD text is not cut off`, first.cut.join(', '));
+      if (i === 0) {
+        const ui = await js(`(() => { const shown = el => !!el && getComputedStyle(el).display !== 'none' && el.getBoundingClientRect().width > 0;
+          const touch = document.querySelector(${view.width > view.height ? "'#landscapeTouch'" : "'#portraitTouch'"});
+          return {hudFullscreen: shown(document.querySelector('#hudFullscreenBtn')), cornerFullscreen: shown(document.querySelector('#fullscreenBtn')),
+            leftJump: !!touch.querySelector('.touch-dpad [aria-label=jump]'), rightJump: !!touch.querySelector('.touch-group:last-child [aria-label=jump]')}; })()`);
+        check(ui.hudFullscreen && !ui.cornerFullscreen, `${view.name}: fullscreen button sits with pause and music while playing`, JSON.stringify(ui));
+        if (view.touch) check(!ui.leftJump && ui.rightJump, `${view.name}: jump button only on the right side`, JSON.stringify(ui));
+      }
       await quit();
       if (i === 0) {
         await startRealm(0);
@@ -124,6 +132,7 @@ try {
       check(problems.length === 0, `${view.name}: realm ${i + 1} plays with no errors`, problems.join(' | '));
     }
 
+    check(await js(`getComputedStyle(document.querySelector('#fullscreenBtn')).display !== 'none'`), `${view.name}: fullscreen button shows on the title screen`);
     await click('#settingsBtn'); await sleep(400);
     const fits = await js(`(() => { const panel = document.querySelector('#panelContent'), done = [...panel.querySelectorAll('[data-close]')].pop();
       done.scrollIntoView({block: 'nearest'}); const p = panel.getBoundingClientRect(), d = done.getBoundingClientRect();

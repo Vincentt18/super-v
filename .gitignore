@@ -1,0 +1,11 @@
+# Full-size source art. The game loads the compressed .webp copies;
+# keep these originals locally for future edits.
+assets/super-v.png
+assets/super-v-classic.png
+
+# OS and editor files
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/

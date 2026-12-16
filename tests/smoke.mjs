@@ -5,7 +5,7 @@
 //  - every realm starts and shows the right label
 //  - the HUD row keeps the same width while playing and after quitting and replaying
 //  - HUD boxes do not overlap each other or cut off their text
-//  - the settings panel fits on screen, and Compact HUD hides the extra boxes
+//  - the settings panel fits on screen, and the HUD Layout options change the HUD
 //  - the web app manifest, its icons and the offline service worker work
 import {spawn} from 'node:child_process';
 import {createServer} from 'node:http';
@@ -152,7 +152,7 @@ try {
     await click('[data-close]'); await sleep(300);
   }
 
-  // Compact HUD and the hard-mode-only run timer, on desktop
+  // HUD Layout options and the hard-mode-only run timer, on desktop
   await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 720, deviceScaleFactor: 1, mobile: false});
   await send('Emulation.setTouchEmulationEnabled', {enabled: false, maxTouchPoints: 1});
   await load();
@@ -160,12 +160,26 @@ try {
   let hud = await js(hudState);
   check(!hud.shown.includes('Run'), 'run timer is hidden outside hard mode', hud.shown.join(','));
   await quit();
-  await click('#settingsBtn'); await sleep(300); await click('[data-setting="compact"]'); await sleep(300); await click('[data-close]'); await sleep(300);
+  const hudOption = async (key, times = 1) => { for (let n = 0; n < times; n++) { await click(`[data-hud="${key}"]`); await sleep(150); } };
+  await click('#settingsBtn'); await sleep(300); await click('[data-open-hud]'); await sleep(300);
+  check(await js(`!!document.querySelector('[data-hud="size"]')`), 'Settings opens the HUD Layout panel');
+  await hudOption('time'); await hudOption('dashText'); await hudOption('run'); await hudOption('size'); await hudOption('opacity', 2);
+  const choices = await js(`[...document.querySelectorAll('[data-hud]')].map(b => b.dataset.hud + '=' + b.textContent).join(' ')`);
+  await click('[data-close]'); await sleep(300);
   await startRealm(0);
   hud = await js(hudState);
-  check(hud.shown.join(',') === 'Lives,Dash' && hud.overlap.length === 0, 'Compact HUD shows only Lives and Dash', hud.shown.join(','));
+  const look = await js(`(() => { const row = document.querySelector('.hud-right'), box = document.querySelector('.hud-lives'); return {zoom: getComputedStyle(row).zoom, alpha: getComputedStyle(box).opacity, dashText: getComputedStyle(document.querySelector('#dashStatus')).display}; })()`);
+  check(hud.shown.join(',') === 'Lives,Run,Dash' && look.dashText === 'none', 'HUD Layout: hiding Time and dash text and showing the run timer works', hud.shown.join(',') + ' | ' + choices);
+  check(Math.abs(look.zoom - 1.15) < .01 && Math.abs(look.alpha - .45) < .01 && hud.overlap.length === 0, 'HUD Layout: Large size and See-through apply with no overlap', JSON.stringify(look));
   await quit();
-  await js(`localStorage.removeItem('superV.compact')`);
+  await send('Page.reload'); await sleep(1700); await js(`document.querySelector('#loader')?.click()`); await sleep(750);
+  await startRealm(0);
+  check((await js(hudState)).shown.join(',') === 'Lives,Run,Dash', 'HUD Layout choices are remembered after reloading');
+  await quit();
+  await click('#settingsBtn'); await sleep(300); await click('[data-open-hud]'); await sleep(300); await click('[data-hud-reset]'); await sleep(300); await click('[data-close]'); await sleep(300);
+  await startRealm(0);
+  check((await js(hudState)).shown.join(',') === 'Lives,Time,Dash', 'HUD Layout RESET restores the default HUD');
+  await quit();
 
   // install button: hidden until the browser offers installing
   await load();

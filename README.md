@@ -4,7 +4,7 @@
 
 A browser platformer about a shadow-wielding fighter. Slash, dash and cast shadow bolts through four realms, defeat the Shadow Knight, and outrun the rising void at the top of the Veil Spire.
 
-**▶ [Play now](https://YOUR-USERNAME.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile.
+**▶ [Play now](https://vincentt18.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile.
 
 ## Features
 

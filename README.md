@@ -11,7 +11,7 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Four hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle and the vertical Veil Spire. Each has its own mechanic: swinging blades, mana-draining fog, crumbling floors and crosswinds.
 - **A two-phase boss** whose attacks are each signalled before they land.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
-- **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It speeds up when the Shadow Knight enrages.
+- **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
 - **Soul Shop:** spend collected souls on extra starting lives.
 - **Hard mode** unlocks after you clear all four realms.
 - **Accessibility:** reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
@@ -84,6 +84,7 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Phones switch to landscape automatically where the browser allows; elsewhere the game asks you to rotate, with a "Play in portrait" option.
 - Pause, music and fullscreen buttons now sit together at the top centre; the Lives, Time and Dash boxes are smaller.
 - Removed the duplicate jump button from the left side of the touch controls.
+- Louder music with a Music volume setting (Low, Medium, High, Max); music now also plays on the title screen and menus, at half volume.
 - New HUD Layout settings: choose the HUD size and transparency, and show or hide Lives, Time, the run timer, the dash meter and Spire height. Replaces the Compact HUD switch, and keeps its choices for players who had it on.
 
 ### v1.1 — 2026-12-16

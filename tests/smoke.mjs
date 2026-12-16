@@ -181,6 +181,14 @@ try {
   check((await js(hudState)).shown.join(',') === 'Lives,Time,Dash', 'HUD Layout RESET restores the default HUD');
   await quit();
 
+  // music volume setting cycles and is remembered
+  await click('#settingsBtn'); await sleep(300);
+  const volumes = [];
+  for (let n = 0; n < 4; n++) { volumes.push(await js(`document.querySelector('[data-music-volume]').textContent`)); await click('[data-music-volume]'); await sleep(200); }
+  const savedVolume = await js(`localStorage.getItem('superV.musicVolume')`);
+  await click('[data-close]'); await sleep(300);
+  check(volumes.join(',') === 'HIGH,MAX,LOW,MEDIUM' && savedVolume === '"high"', 'Music volume setting cycles Low/Medium/High/Max and is saved', volumes.join(',') + ' saved ' + savedVolume);
+
   // install button: hidden until the browser offers installing
   await load();
   const installBefore = await js(`document.querySelector('#installBtn').hidden`);

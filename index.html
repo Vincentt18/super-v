@@ -274,7 +274,7 @@ function updateEntities(dt){
 function bossCenterX(){return boss.x+boss.w/2}
 function groundAhead(e){const x=e.x+(e.dir>0?e.w+5:-5),y=e.y+e.h+5,hasGround=surfaces=>surfaces.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h+18);return hasGround(level.solids)||hasGround(level.oneways)||hasGround(level.platforms)}
 function spawnReward(x,y){const types=['coin','coin','coin','health','mana','form','life'];const type=types[Math.floor(Math.random()*types.length)];items.push({x:x+10,y:y-15,type,got:false})}
-let scoreValue=0,bestScore=safeStore.get('best',0),coins=0,souls=safeStore.get('souls',0),levelCoinCount=0,levelStarFound=false,levelIndex=0,levelTime=C.LEVEL_TIME,levelElapsed=0,checkpointScore=0,worldFrame=0,lastRunTimeHudTick=-1;
+let scoreValue=0,bestScore=safeStore.get('best',0),coins=0,souls=safeStore.get('souls',0),levelCoinCount=0,levelStarFound=false,levelIndex=0,levelTime=C.LEVEL_TIME,levelElapsed=0,checkpointScore=0,worldFrame=0,lastRunTimeHudTick=-1,lastDashRingFill='';
 function score(n){scoreValue+=n;if(scoreValue>bestScore){bestScore=scoreValue;$('#bestScore').textContent=String(bestScore).padStart(6,'0')}if(gsapOK)gsap.fromTo('#score',{scale:1.16},{scale:1,duration:.22,transformOrigin:'left center'})}
 function saveRunProgress(){safeStore.set('best',bestScore);safeStore.set('souls',souls)}
 function floatText(x,y,text){particles.push({x,y,vx:0,vy:-24,life:.8,max:.8,color:'#ffe29a',size:11,text})}
@@ -318,7 +318,7 @@ function buildLevel(index){
  }
  bakeStaticLevel();
  player.x=45;player.y=level.floor-player.h;player.vx=0;player.vy=0;player.health=3;player.dead=false;player.respawnPending=false;player.invuln=.7;player.mana=Math.max(player.mana,55);player.jumps=0;player.form=0;player.squashX=1;player.squashY=1;
- levelTime=level.hard?Math.round(C.LEVEL_TIME*.8):C.LEVEL_TIME;levelElapsed=0;lastRunTimeHudTick=-1;camera.x=0;camera.y=level.vertical?Math.max(0,level.height-C.H):0;checkpointScore=scoreValue;levelCoinCount=0;levelStarFound=false;musicStep=0;musicTick=0;
+ levelTime=level.hard?Math.round(C.LEVEL_TIME*.8):C.LEVEL_TIME;levelElapsed=0;lastRunTimeHudTick=-1;lastDashRingFill='';camera.x=0;camera.y=level.vertical?Math.max(0,level.height-C.H):0;checkpointScore=scoreValue;levelCoinCount=0;levelStarFound=false;musicStep=0;musicTick=0;
  toast(`REALM ${index+1} · ${d.name}`);updateHUD()
 }
 function bakeStaticLevel(){const layer=document.createElement('canvas');layer.width=level.width;layer.height=Math.max(C.H,level.height);const c=layer.getContext('2d');
@@ -383,7 +383,7 @@ function toast(text,announce=false){const el=$('#toast');el.textContent=text;el.
 function setHUDText(selector,value){const el=$(selector),text=String(value);if(el.textContent!==text)el.textContent=text}
 function updateHUD(){
  if(!level.name)return;
- $('#hud').classList.toggle('spire',level.vertical);
+ $('#hud').classList.toggle('spire',!!level.vertical);
  setHUDText('#score',String(scoreValue).padStart(6,'0'));
  setHUDText('#coins',coins);
  setHUDText('#lives','♥'.repeat(Math.max(0,player.lives)));
@@ -399,7 +399,7 @@ function updateHUD(){
  setHUDText('#dashStatus',player.dashCD>0?player.dashCD.toFixed(1)+'s':'READY');
  const charge=clamp(1-player.dashCD/C.DASH_CD,0,1)*100,dashRing=$('#dashRing').style;
  const dashBackground=`conic-gradient(#c4b5fd ${charge}%,#ffffff22 0)`;
- if(dashRing.background!==dashBackground)dashRing.background=dashBackground;
+ if(lastDashRingFill!==dashBackground){dashRing.background=dashBackground;lastDashRingFill=dashBackground}
  const hint=$('#hudHint');
  if(boss&&boss.hp>0){const phase=boss.phase===2?' · ENRAGED':'';const html='SHADOW KNIGHT'+phase+' <span class="bar boss" style="display:inline-block;vertical-align:middle"><i style="width:'+(boss.hp/boss.maxHp*100)+'%"></i></span>';if(hint.innerHTML!==html)hint.innerHTML=html}
  else setHUDText('#hudHint',level.spireChase&&level.spireChase.active?'THE VOID RISES · Run left to the portal':level.vertical?'Ascend the Veil Spire · beware the wind':levelIndex===0&&player.x<250?'Space jump · J slash · K shadow bolt · L dash':'')

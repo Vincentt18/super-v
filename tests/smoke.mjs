@@ -40,7 +40,9 @@ const candidates = [process.env.CHROME_PATH,
 const chrome = candidates.find(p => existsSync(p));
 if (!chrome) { console.error('Chrome or Edge not found. Set CHROME_PATH to its executable.'); process.exit(2); }
 const profile = mkdtempSync(join(tmpdir(), 'superv-test-'));
-const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1280,720', 'about:blank'], {stdio: 'ignore'});
+// CI runners (GitHub Actions) block Chrome's sandbox, so it is turned off there only
+const ciFlags = process.env.CI ? ['--no-sandbox', '--disable-dev-shm-usage'] : [];
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1280,720', ...ciFlags, 'about:blank'], {stdio: 'ignore'});
 let port;
 for (let i = 0; i < 80 && !port; i++) { await sleep(150); try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
 if (!port) { console.error('Could not start the browser.'); proc.kill(); process.exit(2); }
@@ -227,6 +229,29 @@ try {
   const rec = await js(`({ach: document.querySelectorAll('#panelContent .achievement').length, stats: document.querySelectorAll('#panelContent .stat').length, jumps: document.querySelector('#panelContent').textContent})`);
   await click('[data-close]'); await sleep(300);
   check(rec.ach === 15 && rec.stats >= 6, 'Records shows stats and 15 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
+
+  // wardrobe, controller and touch settings, modes intro
+  await click('#recordsBtn'); await sleep(300);
+  const modeStats = await js(`document.querySelector('#panelContent').textContent.includes('Best Boss Rush')`);
+  await click('[data-open-wardrobe]'); await sleep(300);
+  const looks = await js(`({all: document.querySelectorAll('[data-look]').length, worn: document.querySelectorAll('.look.on').length})`);
+  await click('[data-close]'); await sleep(300);
+  check(modeStats && looks.all === 11 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
+  await click('#settingsBtn'); await sleep(300); await click('[data-open-gamepad]'); await sleep(300);
+  const pad = await js(`[...document.querySelectorAll('[data-padbind]')].map(b => b.textContent).join(',')`);
+  await click('[data-open-settings]'); await sleep(200); await click('[data-open-touch]'); await sleep(300);
+  await click('[data-touch="size"]'); await sleep(150); await click('[data-touch="height"]'); await sleep(150);
+  const touchVars = await js(`[getComputedStyle(document.body).getPropertyValue('--touch-zoom'), getComputedStyle(document.body).getPropertyValue('--touch-lift')].join(' ')`);
+  await click('[data-touch-reset]'); await sleep(150); await click('[data-close]'); await sleep(300);
+  check(pad === 'A,X,B,Y,START', 'Controller panel lists the default buttons', pad);
+  check(touchVars === '1.15 36px', 'Touch controls size and height settings apply', touchVars);
+  await js(`localStorage.removeItem('superV.modesIntro')`);
+  await click('#modesBtn'); await sleep(300);
+  const introShown = await js(`!!document.querySelector('.mode-intro')`);
+  await click('[data-intro-ok]'); await sleep(200);
+  const introGone = await js(`!document.querySelector('.mode-intro')`);
+  await click('[data-close]'); await sleep(300);
+  check(introShown && introGone, 'Game Modes explains the modes the first time, until dismissed');
 
   // Flooded Crypt tide hint
   await startRealm(4); await sleep(300);

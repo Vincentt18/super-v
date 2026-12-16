@@ -1,0 +1,14 @@
+{
+  "name": "super-v",
+  "version": "1.1.0",
+  "private": true,
+  "description": "Super V: Shadowbound, a browser platformer",
+  "type": "module",
+  "scripts": {
+    "test": "node tests/smoke.mjs",
+    "start": "npx serve ."
+  },
+  "engines": {
+    "node": ">=22"
+  }
+}

@@ -2,10 +2,10 @@ MIT License
 
 Copyright (c) 2026 VINCENZO
 
-This license covers the source code of Super V: Shadowbound (index.html, the
-files in js/, and favicon.svg). It does not cover the character artwork in
-assets/ (super-v-classic.webp, super-v.webp, og-image.jpg), which is all rights
-reserved, or assets/gsap.min.js, which is distributed under its own license
+This license covers the source code of Super V: Shadowbound (index.html, sw.js,
+manifest.webmanifest, the files in js/ and tests/, and favicon.svg). It does not cover the character artwork in
+assets/ (super-v-classic.webp, super-v.webp, og-image.jpg and the icon-*.png
+app icons), which is all rights reserved, or assets/gsap.min.js, which is distributed under its own license
 (https://gsap.com/standard-license).
 
 Permission is hereby granted, free of charge, to any person obtaining a copy

@@ -4,7 +4,7 @@
 
 A browser platformer about a shadow-wielding fighter. Slash, dash and cast shadow bolts through four realms, defeat the Shadow Knight, and outrun the rising void at the top of the Veil Spire.
 
-**▶ [Play now](https://vincentt18.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile.
+**▶ [Play now](https://vincentt18.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile. On a phone you can add it to your home screen: it then opens full screen and works offline.
 
 ## Features
 
@@ -13,7 +13,7 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
 - **Soul Shop:** spend collected souls on extra starting lives.
 - **Hard mode** unlocks after you clear all four realms.
-- **Accessibility:** reduced-motion setting, a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
+- **Accessibility:** reduced-motion setting, a Compact HUD option, a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
 
 ## Controls
 
@@ -39,7 +39,19 @@ npx serve .
 python -m http.server
 ```
 
+Opened straight from the file, the game works but cannot install or run offline; those need http.
+
 Progress (unlocked realms, grades, best times, souls and settings) is saved in the browser's localStorage under keys prefixed with `superV.`.
+
+## Testing
+
+Before pushing a change, run the smoke test (needs Node 22+ and Chrome or Edge; set `CHROME_PATH` if the browser is not found):
+
+```sh
+npm test
+```
+
+It serves the game locally and plays it in headless Chrome at desktop, phone-landscape and phone-portrait sizes. It checks that every realm starts with no errors, that the HUD doesn't overlap or change size, that the settings panel fits, and that the install files and offline mode work.
 
 ## Project layout
 
@@ -47,8 +59,11 @@ Progress (unlocked realms, grades, best times, souls and settings) is saved in t
 index.html          Game loop, physics, entities, UI and audio
 js/level-data.js    The four realm tile maps (one character per tile)
 js/rendering.js     Canvas drawing for the level, player, enemies and boss
-assets/             Character art (WebP), share image, icon and GSAP
+assets/             Character art (WebP), share image, app icons and GSAP
 favicon.svg         Browser tab icon
+manifest.webmanifest  Install details for phones (name, icons, orientation)
+sw.js               Offline support; bump CACHE when files change
+tests/smoke.mjs     Automated smoke test (npm test)
 ```
 
 To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `index.html`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A` enemies, `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
@@ -56,6 +71,20 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 ## Credits and licenses
 
 - **Code:** MIT license — see [LICENSE](LICENSE).
-- **Character art** (`assets/super-v-classic.webp`, `assets/super-v.webp`, `assets/og-image.jpg`): © the Super V author, all rights reserved. Not covered by the MIT license.
+- **Character art** (`assets/super-v-classic.webp`, `assets/super-v.webp`, `assets/og-image.jpg`, `assets/icon-*.png`): © the Super V author, all rights reserved. Not covered by the MIT license.
 - **Animation:** [GSAP](https://gsap.com) 3.12.5, included unmodified in `assets/gsap.min.js` under the [GSAP Standard License](https://gsap.com/standard-license).
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files.
+
+## Changelog
+
+### v1.1 — 2026-12-16
+- Installable on phones (home-screen icon, full screen) and playable offline.
+- New app icon featuring Super V.
+- Compact HUD option in Settings; the run timer now shows only in hard mode.
+- Fixed the Lives, Time and Dash boxes jumping in size while playing.
+- Fixed the HUD overlapping on phones in both orientations.
+- Fixed the settings panel being cut off on phones held sideways.
+- Escape hint in the Veil Spire now points the right way.
+
+### v1.0 — 2026-12-16
+- First release: four realms, the Shadow Knight boss, the Veil Spire escape, grades, best times, Soul Shop and hard mode.

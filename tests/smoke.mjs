@@ -1,0 +1,175 @@
+// Smoke test for Super V: Shadowbound.
+// Run with: npm test   (needs Node 22+ and Chrome or Edge; set CHROME_PATH if it is not found)
+// Serves the game over http, drives headless Chrome at three screen sizes and checks:
+//  - the page loads with no script errors, console errors or missing files
+//  - every realm starts and shows the right label
+//  - the HUD row keeps the same width while playing and after quitting and replaying
+//  - HUD boxes do not overlap each other or cut off their text
+//  - the settings panel fits on screen, and Compact HUD hides the extra boxes
+//  - the web app manifest, its icons and the offline service worker work
+import {spawn} from 'node:child_process';
+import {createServer} from 'node:http';
+import {existsSync, mkdtempSync, readFileSync, rmSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {extname, join, normalize, resolve, sep} from 'node:path';
+import {fileURLToPath} from 'node:url';
+
+const root = resolve(fileURLToPath(new URL('..', import.meta.url)));
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+const results = [];
+const check = (ok, name, detail = '') => { results.push({ok, name, detail}); console.log(`${ok ? 'PASS' : 'FAIL'}  ${name}${!ok && detail ? '  ->  ' + detail : ''}`); };
+
+// ---------- static server ----------
+const types = {'.html': 'text/html', '.js': 'text/javascript', '.mjs': 'text/javascript', '.css': 'text/css', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.webp': 'image/webp', '.webmanifest': 'application/manifest+json', '.json': 'application/json'};
+const server = createServer((req, res) => {
+  let path = decodeURIComponent(new URL(req.url, 'http://x').pathname);
+  if (path.endsWith('/')) path += 'index.html';
+  const file = normalize(join(root, path));
+  if (!file.startsWith(root + sep) || !existsSync(file)) { res.writeHead(404); res.end('not found'); return; }
+  res.writeHead(200, {'content-type': types[extname(file)] || 'application/octet-stream'});
+  res.end(readFileSync(file));
+});
+await new Promise(r => server.listen(0, '127.0.0.1', r));
+const base = `http://127.0.0.1:${server.address().port}/`;
+
+// ---------- browser ----------
+const candidates = [process.env.CHROME_PATH,
+  'C:/Program Files/Google/Chrome/Application/chrome.exe', 'C:/Program Files (x86)/Google/Chrome/Application/chrome.exe',
+  'C:/Program Files (x86)/Microsoft/Edge/Application/msedge.exe', 'C:/Program Files/Microsoft/Edge/Application/msedge.exe',
+  '/Applications/Google Chrome.app/Contents/MacOS/Google Chrome', '/usr/bin/google-chrome', '/usr/bin/chromium', '/usr/bin/chromium-browser'].filter(Boolean);
+const chrome = candidates.find(p => existsSync(p));
+if (!chrome) { console.error('Chrome or Edge not found. Set CHROME_PATH to its executable.'); process.exit(2); }
+const profile = mkdtempSync(join(tmpdir(), 'superv-test-'));
+const proc = spawn(chrome, ['--headless=new', '--remote-debugging-port=0', `--user-data-dir=${profile}`, '--no-first-run', '--window-size=1280,720', 'about:blank'], {stdio: 'ignore'});
+let port;
+for (let i = 0; i < 80 && !port; i++) { await sleep(150); try { port = readFileSync(join(profile, 'DevToolsActivePort'), 'utf8').split('\n')[0]; } catch {} }
+if (!port) { console.error('Could not start the browser.'); proc.kill(); process.exit(2); }
+let targets;
+for (let i = 0; i < 40; i++) { try { targets = await (await fetch(`http://127.0.0.1:${port}/json`)).json(); if (targets.some(t => t.type === 'page')) break; } catch {} await sleep(150); }
+const ws = new WebSocket(targets.find(t => t.type === 'page').webSocketDebuggerUrl);
+await new Promise(r => ws.onopen = r);
+let msgId = 0; const pending = new Map(); let problems = [];
+ws.onmessage = e => {
+  const m = JSON.parse(e.data);
+  if (m.id && pending.has(m.id)) { pending.get(m.id)(m.result || m.error); pending.delete(m.id); }
+  if (m.method === 'Runtime.exceptionThrown') problems.push('script error: ' + (m.params.exceptionDetails.exception?.description || m.params.exceptionDetails.text));
+  if (m.method === 'Runtime.consoleAPICalled' && m.params.type === 'error') problems.push('console.error: ' + m.params.args.map(a => a.value ?? a.description).join(' '));
+  if (m.method === 'Network.loadingFailed' && !m.params.canceled) problems.push('load failed: ' + m.params.errorText);
+  if (m.method === 'Network.responseReceived' && m.params.response.status >= 400) problems.push(`HTTP ${m.params.response.status}: ${m.params.response.url}`);
+};
+const send = (method, params = {}) => new Promise(r => { const i = ++msgId; pending.set(i, r); ws.send(JSON.stringify({id: i, method, params})); });
+const js = async (expr, awaitPromise = false) => {
+  const r = await send('Runtime.evaluate', {expression: expr, returnByValue: true, awaitPromise});
+  if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
+  return r.result?.value;
+};
+const load = async () => { await send('Page.navigate', {url: base}); await sleep(1500); };
+const click = sel => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
+await send('Runtime.enable'); await send('Network.enable'); await send('Page.enable');
+
+const hudState = `(() => {
+  const rect = el => el.getBoundingClientRect(), visible = el => el && !el.hidden && getComputedStyle(el).display !== 'none';
+  const left = document.querySelector('.hud-top>.hud-box'), row = document.querySelector('.hud-right'), actions = document.querySelector('.hud-actions');
+  const hit = (a, b) => a.left < b.right && b.left < a.right && a.top < b.bottom && b.top < a.bottom;
+  const boxes = [...row.children].filter(visible);
+  return {label: document.querySelector('#levelLabel').textContent, width: Math.round(rect(row).width),
+    spire: document.querySelector('#hud').classList.contains('spire'),
+    overlap: [hit(rect(left), rect(row)) && 'score box / top row', hit(rect(left), rect(actions)) && 'score box / pause buttons', hit(rect(row), rect(actions)) && 'top row / pause buttons'].filter(Boolean),
+    cut: boxes.filter(b => b.scrollWidth > b.clientWidth + 1).map(b => b.textContent.trim().slice(0, 14)),
+    shown: boxes.map(b => b.querySelector('.hud-label').textContent)};
+})()`;
+const startRealm = async index => {
+  await click('#levelBtn'); await sleep(350);
+  await click(`[data-level="${index}"]`); await sleep(1300);
+};
+const quit = async () => { await click('#pauseBtn'); await sleep(250); await click('#quitBtn'); await sleep(600); };
+
+const views = [
+  {name: 'desktop 1280x720', width: 1280, height: 720, touch: false},
+  {name: 'phone landscape 844x390', width: 844, height: 390, touch: true},
+  {name: 'phone portrait 390x844', width: 390, height: 844, touch: true},
+];
+const realmNames = ['01', '02', '03', '04'];
+
+try {
+  // first visit: clean storage, unlock every realm for testing
+  await load();
+  await js(`localStorage.clear(); localStorage.setItem('superV.unlocked', '3')`);
+
+  for (const view of views) {
+    await send('Emulation.setDeviceMetricsOverride', {width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.touch});
+    await send('Emulation.setTouchEmulationEnabled', {enabled: view.touch, maxTouchPoints: view.touch ? 5 : 1});
+    problems = [];
+    await load();
+    check(problems.length === 0, `${view.name}: page loads cleanly`, problems.join(' | '));
+
+    for (let i = 0; i < 4; i++) {
+      problems = [];
+      await startRealm(i);
+      const samples = [];
+      for (let s = 0; s < 8; s++) { samples.push(await js(hudState)); await sleep(60); }
+      const first = samples[0];
+      check(first.label.startsWith(realmNames[i]), `${view.name}: realm ${i + 1} starts`, first.label);
+      check(samples.every(s => s.width === first.width), `${view.name}: realm ${i + 1} HUD row keeps its width`, samples.map(s => s.width).join(','));
+      check(samples.every(s => s.spire === (i === 3)), `${view.name}: realm ${i + 1} uses the ${i === 3 ? 'Spire' : 'normal'} HUD layout`);
+      check(first.overlap.length === 0, `${view.name}: realm ${i + 1} HUD does not overlap`, first.overlap.join(', '));
+      check(first.cut.length === 0, `${view.name}: realm ${i + 1} HUD text is not cut off`, first.cut.join(', '));
+      await quit();
+      if (i === 0) {
+        await startRealm(0);
+        const again = await js(hudState);
+        check(again.width === first.width, `${view.name}: HUD row is the same width after quitting and replaying`, `${first.width} then ${again.width}`);
+        await quit();
+      }
+      check(problems.length === 0, `${view.name}: realm ${i + 1} plays with no errors`, problems.join(' | '));
+    }
+
+    await click('#settingsBtn'); await sleep(400);
+    const fits = await js(`(() => { const panel = document.querySelector('#panelContent'), done = [...panel.querySelectorAll('[data-close]')].pop();
+      done.scrollIntoView({block: 'nearest'}); const p = panel.getBoundingClientRect(), d = done.getBoundingClientRect();
+      return d.top >= Math.max(p.top, 0) - 1 && d.bottom <= Math.min(p.bottom, innerHeight) + 1; })()`);
+    check(fits, `${view.name}: settings panel DONE button can be reached`);
+    await click('[data-close]'); await sleep(300);
+  }
+
+  // Compact HUD and the hard-mode-only run timer, on desktop
+  await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 720, deviceScaleFactor: 1, mobile: false});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false, maxTouchPoints: 1});
+  await load();
+  await startRealm(0);
+  let hud = await js(hudState);
+  check(!hud.shown.includes('Run'), 'run timer is hidden outside hard mode', hud.shown.join(','));
+  await quit();
+  await click('#settingsBtn'); await sleep(300); await click('[data-setting="compact"]'); await sleep(300); await click('[data-close]'); await sleep(300);
+  await startRealm(0);
+  hud = await js(hudState);
+  check(hud.shown.join(',') === 'Lives,Dash' && hud.overlap.length === 0, 'Compact HUD shows only Lives and Dash', hud.shown.join(','));
+  await quit();
+  await js(`localStorage.removeItem('superV.compact')`);
+
+  // manifest, icons, offline support
+  const manifest = await js(`fetch(document.querySelector('link[rel=manifest]').href).then(r => r.json())`, true);
+  check(manifest.name && manifest.icons?.some(i => i.sizes === '512x512') && manifest.icons?.some(i => i.sizes === '192x192'), 'manifest has a name and 192 and 512 px icons');
+  const icons = await js(`Promise.all(${JSON.stringify(manifest.icons.map(i => i.src).concat('assets/icon-180.png'))}.map(src => new Promise(r => { const im = new Image(); im.onload = () => r(src + ':' + im.naturalWidth); im.onerror = () => r(src + ':missing'); im.src = src; })))`, true);
+  check(icons.every(i => !i.endsWith('missing')), 'all icons load', icons.join(', '));
+  const sw = await js(`Promise.race([navigator.serviceWorker.ready.then(r => !!r.active), new Promise(r => setTimeout(() => r(false), 6000))])`, true);
+  check(sw, 'offline service worker installs');
+  if (sw) {
+    await load();
+    await send('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
+    await send('Page.navigate', {url: base}); await sleep(1500);
+    const offline = await js(`!!document.querySelector('#playBtn') && document.querySelector('.hero img').naturalWidth > 0`).catch(() => false);
+    check(offline, 'game opens with no network connection');
+    await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
+  }
+} catch (error) {
+  check(false, 'test run finished', error.message);
+} finally {
+  ws.close(); proc.kill(); server.close();
+  await sleep(300);
+  try { rmSync(profile, {recursive: true, force: true}); } catch {}
+}
+
+const failed = results.filter(r => !r.ok).length;
+console.log(`\n${results.length - failed} passed, ${failed} failed`);
+process.exit(failed ? 1 : 0);

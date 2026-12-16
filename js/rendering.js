@@ -6,7 +6,7 @@ window.createSuperVRenderer=function(s){
  function mixColor(a,b,t){const parse=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=parse(a),y=parse(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
  function drawBackground(){
   const {level,camera,worldFrame,player}=s,theme=level.theme||'dungeon';
-  let colors={dungeon:['#11101e','#211633','#34234c'],forest:['#0b1518','#102529','#18363a'],castle:['#100c1c','#27142c','#462044'],spire:['#241b43','#42345e','#786b8b']}[theme];
+  let colors={dungeon:['#11101e','#211633','#34234c'],forest:['#0b1518','#102529','#18363a'],castle:['#100c1c','#27142c','#462044'],spire:['#241b43','#42345e','#786b8b'],crypt:['#08121c','#0f2333','#17384a']}[theme];
   if(theme==='spire'){
    const topY=level.spireChase&&level.spireChase.sourceY||level.goalY;
    const progress=clamp((level.floor-(player.y+player.h/2))/(level.floor-topY),0,1);
@@ -15,7 +15,7 @@ window.createSuperVRenderer=function(s){
   const g=ctx.createLinearGradient(0,0,0,C.H);g.addColorStop(0,colors[0]);g.addColorStop(.7,colors[1]);g.addColorStop(1,colors[2]);ctx.fillStyle=g;ctx.fillRect(0,0,C.W,C.H);
   for(let layerN=0;layerN<3;layerN++){
    const parallax=camera.x*(.12+layerN*.14),baseline=C.H+camera.y*(.08+layerN*.05);
-   ctx.fillStyle=['#191526aa','#171121cc','#100e19ee'][layerN];
+   ctx.fillStyle=theme==='crypt'?['#0d1d28aa','#0b1822cc','#08121bee'][layerN]:['#191526aa','#171121cc','#100e19ee'][layerN];
    for(let i=-1;i<8;i++){
     const x=((i*100-parallax)%800+800)%800-80,h=72+((i*37+layerN*19)%72);
     if(theme==='forest'){ctx.beginPath();ctx.moveTo(x+38,baseline-h);ctx.lineTo(x+70,baseline-h-60);ctx.lineTo(x+102,baseline-h);ctx.fill();ctx.fillRect(x+64,baseline-h,12,h)}
@@ -95,6 +95,13 @@ window.createSuperVRenderer=function(s){
   ctx.restore();
  }
  function drawProjectile(p){if(!inCamera(p.x,8))return;ctx.save();ctx.fillStyle=p.team==='enemy'?'#ff7189':'#bd91ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y,p.type==='arrow'?3:4,0,7);ctx.fill();ctx.restore()}
+ function drawWater(t){
+  const {camera,worldFrame,level}=s,top=t.y,x0=camera.x-10,w=C.W+20;if(top>level.floor+40)return;
+  const g=ctx.createLinearGradient(0,top,0,top+80);g.addColorStop(0,'#3fd2d866');g.addColorStop(1,'#0a3b4daa');ctx.fillStyle=g;ctx.fillRect(x0,top,w,level.floor+100-top);
+  ctx.strokeStyle=t.warning?'#ff9fb0':'#9ff4f2';ctx.lineWidth=2;ctx.globalAlpha=.85;ctx.beginPath();
+  for(let x=Math.floor(x0/8)*8;x<=x0+w;x+=8){const y=top+Math.sin(x*.05+worldFrame*.08)*2.2;x===Math.floor(x0/8)*8?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=1;
+  // high-water mark on the walls, so players can see how far the tide will rise
+  ctx.fillStyle='#9ff4f255';for(let x=Math.floor(x0/48)*48;x<x0+w;x+=48)ctx.fillRect(x,t.high-1,22,2)}
  function drawLevel(){
   const {level,camera,worldFrame,runePulse,player,items,enemies,boss,hazards,projectiles}=s;
   drawBackground();ctx.save();ctx.translate(-camera.x,-camera.y);ctx.drawImage(level.staticLayer,0,0);
@@ -112,7 +119,7 @@ window.createSuperVRenderer=function(s){
    else{const col=it.type==='star'?'#fff092':it.type==='health'?'#ff8baf':it.type==='mana'?'#74e8ff':it.type==='life'?'#ff728c':'#bf96ff';if(it.type==='star'&&it.hidden){ctx.globalAlpha=.16+clamp(1-distance/120,0,1)*.34;ctx.strokeStyle=col;ctx.lineWidth=1;ctx.beginPath();ctx.arc(0,0,9+Math.sin(worldFrame*.14)*2,0,Math.PI*2);ctx.stroke()}ctx.globalAlpha=it.hidden?.18+clamp(1-distance/120,0,1)*.82:1;ctx.shadowBlur=13;ctx.shadowColor=col;ctx.fillStyle=col;ctx.beginPath();ctx.arc(0,0,6,0,7);ctx.fill();ctx.fillStyle='#fff';ctx.fillRect(-2,-2,4,4)}
    ctx.restore();
   });
-  enemies.forEach(drawEnemy);if(boss)drawBoss();drawPlayer();projectiles.forEach(drawProjectile);ctx.restore();
+  enemies.forEach(drawEnemy);if(boss)drawBoss();drawPlayer();projectiles.forEach(drawProjectile);if(level.tide)drawWater(level.tide);ctx.restore();
  }
- return {drawLevel,drawEnemy,drawBoss,drawPlayer,drawProjectile,inCamera};
+ return {drawLevel,drawWater,drawEnemy,drawBoss,drawPlayer,drawProjectile,inCamera};
 };

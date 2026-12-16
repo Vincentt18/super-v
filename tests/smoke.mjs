@@ -89,17 +89,18 @@ const views = [
   {name: 'phone landscape 844x390', width: 844, height: 390, touch: true},
   {name: 'phone portrait 390x844', width: 390, height: 844, touch: true},
 ];
-const realmNames = ['01', '02', '03', '04'];
+const realmNames = ['01', '02', '03', '04', '05'];
 
 try {
   // first visit: clean storage, unlock every realm for testing
   await load();
-  await js(`localStorage.clear(); localStorage.setItem('superV.unlocked', '3'); sessionStorage.setItem('superV.allowPortrait', '1')`);
+  await js(`localStorage.clear(); localStorage.setItem('superV.unlocked', '4'); sessionStorage.setItem('superV.allowPortrait', '1')`);
 
   for (const view of views) {
     await send('Emulation.setDeviceMetricsOverride', {width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.touch});
     await send('Emulation.setTouchEmulationEnabled', {enabled: view.touch, maxTouchPoints: view.touch ? 5 : 1});
     problems = [];
+    await js(`localStorage.removeItem('superV.visited')`);
     await send('Page.navigate', {url: base}); await sleep(400);
     const early = await js(`!!document.querySelector('#loader:not(.done)')`);
     await sleep(1300);
@@ -114,7 +115,7 @@ try {
     check(await js(`!document.querySelector('#loader')`), `${view.name}: loading screen is gone`);
     check(problems.length === 0, `${view.name}: page loads cleanly`, problems.join(' | '));
 
-    for (let i = 0; i < 4; i++) {
+    for (let i = 0; i < 5; i++) {
       problems = [];
       await startRealm(i);
       const samples = [];
@@ -184,10 +185,57 @@ try {
   // music volume setting cycles and is remembered
   await click('#settingsBtn'); await sleep(300);
   const volumes = [];
-  for (let n = 0; n < 4; n++) { volumes.push(await js(`document.querySelector('[data-music-volume]').textContent`)); await click('[data-music-volume]'); await sleep(200); }
-  const savedVolume = await js(`localStorage.getItem('superV.musicVolume')`);
+  const masters = [];
+  for (let n = 0; n < 4; n++) { volumes.push(await js(`document.querySelector('[data-volume="music"]').textContent`)); await click('[data-volume="music"]'); await sleep(200); }
+  for (let n = 0; n < 4; n++) { masters.push(await js(`document.querySelector('[data-volume="master"]').textContent`)); await click('[data-volume="master"]'); await sleep(200); }
+  const savedVolume = await js(`localStorage.getItem('superV.musicVolume')`), savedMaster = await js(`localStorage.getItem('superV.masterVolume')`);
   await click('[data-close]'); await sleep(300);
   check(volumes.join(',') === 'HIGH,MAX,LOW,MEDIUM' && savedVolume === '"high"', 'Music volume setting cycles Low/Medium/High/Max and is saved', volumes.join(',') + ' saved ' + savedVolume);
+  check(masters.join(',') === 'HIGH,MAX,LOW,MEDIUM' && savedMaster === '"high"', 'Master volume setting cycles Low/Medium/High/Max and is saved', masters.join(',') + ' saved ' + savedMaster);
+
+  // keyboard controls: rebind jump to U
+  problems = [];
+  await click('#settingsBtn'); await sleep(300); await click('[data-open-controls]'); await sleep(300);
+  await click('[data-rebind="jump"]'); await sleep(150);
+  const waiting = await js(`document.querySelector('[data-rebind="jump"]').textContent`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'KeyU', key: 'u', windowsVirtualKeyCode: 85}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'KeyU', key: 'u', windowsVirtualKeyCode: 85}); await sleep(200);
+  const bound = await js(`document.querySelector('[data-rebind="jump"]').textContent`);
+  await click('[data-close]'); await sleep(300);
+  const keyline = await js(`document.querySelector('#keyline').textContent`);
+  await startRealm(0); await sleep(300);
+  const hint = await js(`document.querySelector('#hudHint').textContent`);
+  await quit();
+  check(waiting.includes('PRESS') && bound === 'U' && keyline.includes('U') && hint.startsWith('U jump'), 'Keyboard controls: jump can be moved to U and the hints follow', JSON.stringify({waiting, bound, keyline, hint}));
+  await click('#settingsBtn'); await sleep(300); await click('[data-open-controls]'); await sleep(300); await click('[data-keys-reset]'); await sleep(200);
+  check(await js(`document.querySelector('[data-rebind="jump"]').textContent`) === 'SPACE', 'Keyboard controls RESET restores Space for jump');
+  await click('[data-close]'); await sleep(300);
+
+  // game modes
+  const startMode = async sel => { await click('#modesBtn'); await sleep(350); await click(sel); await sleep(1300); return js(hudState); };
+  let m = await startMode('[data-mode="daily"]'); await quit();
+  check(m.label.startsWith('DAILY'), 'Daily challenge starts', m.label);
+  m = await startMode('[data-mode="bossrush"]');
+  const lives = await js(`document.querySelector('#lives').textContent`); await quit();
+  check(m.label.startsWith('BOSS RUSH'), 'Boss Rush starts', m.label + ' ' + lives);
+  m = await startMode('[data-mode="timeattack"][data-realm="0"]');
+  const taLives = await js(`document.querySelector('#lives').textContent`); await quit();
+  check(m.label.startsWith('TIME ATTACK') && taLives.includes('∞'), 'Time Attack starts with unlimited lives', m.label + ' ' + taLives);
+  check(problems.length === 0, 'game modes run with no errors', problems.join(' | '));
+
+  // records
+  await click('#recordsBtn'); await sleep(300);
+  const rec = await js(`({ach: document.querySelectorAll('#panelContent .achievement').length, stats: document.querySelectorAll('#panelContent .stat').length, jumps: document.querySelector('#panelContent').textContent})`);
+  await click('[data-close]'); await sleep(300);
+  check(rec.ach === 15 && rec.stats >= 6, 'Records shows stats and 15 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
+
+  // Flooded Crypt tide hint
+  await startRealm(4); await sleep(300);
+  const tideHint = await js(`document.querySelector('#hudHint').textContent`); await quit();
+  check(/Flooded Crypt|TIDE/.test(tideHint), 'Flooded Crypt shows the tide hint', tideHint);
+
+  // returning players get a short loading screen
+  await send('Page.navigate', {url: base}); await sleep(900);
+  check(await js(`!document.querySelector('#loader:not(.done)')`), 'returning players skip most of the loading screen');
 
   // install button: hidden until the browser offers installing
   await load();

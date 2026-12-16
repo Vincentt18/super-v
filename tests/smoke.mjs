@@ -63,7 +63,7 @@ const js = async (expr, awaitPromise = false) => {
   if (r.exceptionDetails) throw new Error(r.exceptionDetails.exception?.description || r.exceptionDetails.text);
   return r.result?.value;
 };
-const load = async () => { await send('Page.navigate', {url: base}); await sleep(1500); };
+const load = async () => { await send('Page.navigate', {url: base}); await sleep(1700); await js(`document.querySelector('#loader')?.click()`); await sleep(750); };
 const click = sel => js(`document.querySelector(${JSON.stringify(sel)}).click()`);
 await send('Runtime.enable'); await send('Network.enable'); await send('Page.enable');
 
@@ -94,13 +94,24 @@ const realmNames = ['01', '02', '03', '04'];
 try {
   // first visit: clean storage, unlock every realm for testing
   await load();
-  await js(`localStorage.clear(); localStorage.setItem('superV.unlocked', '3')`);
+  await js(`localStorage.clear(); localStorage.setItem('superV.unlocked', '3'); sessionStorage.setItem('superV.allowPortrait', '1')`);
 
   for (const view of views) {
     await send('Emulation.setDeviceMetricsOverride', {width: view.width, height: view.height, deviceScaleFactor: 1, mobile: view.touch});
     await send('Emulation.setTouchEmulationEnabled', {enabled: view.touch, maxTouchPoints: view.touch ? 5 : 1});
     problems = [];
-    await load();
+    await send('Page.navigate', {url: base}); await sleep(400);
+    const early = await js(`!!document.querySelector('#loader:not(.done)')`);
+    await sleep(1300);
+    const tapShown = await js(`!!document.querySelector('#loaderTap:not([hidden])')`);
+    if (view.touch) {
+      check(early && tapShown, `${view.name}: loading screen shows, then asks to tap to play`);
+      await js(`document.querySelector('#loader').click()`); await sleep(750);
+    } else {
+      await sleep(700);
+      check(early && !tapShown, `${view.name}: loading screen shows, then opens the game by itself`);
+    }
+    check(await js(`!document.querySelector('#loader')`), `${view.name}: loading screen is gone`);
     check(problems.length === 0, `${view.name}: page loads cleanly`, problems.join(' | '));
 
     for (let i = 0; i < 4; i++) {
@@ -156,6 +167,28 @@ try {
   await quit();
   await js(`localStorage.removeItem('superV.compact')`);
 
+  // install button: hidden until the browser offers installing
+  await load();
+  const installBefore = await js(`document.querySelector('#installBtn').hidden`);
+  const installAfter = await js(`(() => { const e = new Event('beforeinstallprompt'); e.prompt = () => { window.__prompted = true }; e.userChoice = Promise.resolve({outcome: 'accepted'}); dispatchEvent(e); return !document.querySelector('#installBtn').hidden; })()`);
+  await click('#installBtn'); await sleep(200);
+  const prompted = await js(`window.__prompted === true`);
+  check(installAfter && prompted, 'install button shows when the browser offers installing, and opens the prompt', JSON.stringify({installBefore, installAfter, prompted}));
+
+  // phone held upright: asks to rotate, pauses, and "Play in portrait" resumes
+  await send('Emulation.setDeviceMetricsOverride', {width: 390, height: 844, deviceScaleFactor: 1, mobile: true});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: true, maxTouchPoints: 5});
+  await js(`sessionStorage.removeItem('superV.allowPortrait')`);
+  await load();
+  await startRealm(0);
+  const asked = await js(`!document.querySelector('#rotateHint').hidden && !document.querySelector('#pauseScreen').classList.contains('hidden')`);
+  await click('#rotateSkip'); await sleep(300);
+  const resumed = await js(`document.querySelector('#rotateHint').hidden && document.querySelector('#pauseScreen').classList.contains('hidden')`);
+  check(asked && resumed, 'phone held upright: game pauses and asks to rotate; "Play in portrait" resumes', JSON.stringify({asked, resumed}));
+  await quit();
+  await send('Emulation.setDeviceMetricsOverride', {width: 1280, height: 720, deviceScaleFactor: 1, mobile: false});
+  await send('Emulation.setTouchEmulationEnabled', {enabled: false, maxTouchPoints: 1});
+
   // manifest, icons, offline support
   const manifest = await js(`fetch(document.querySelector('link[rel=manifest]').href).then(r => r.json())`, true);
   check(manifest.name && manifest.icons?.some(i => i.sizes === '512x512') && manifest.icons?.some(i => i.sizes === '192x192'), 'manifest has a name and 192 and 512 px icons');
@@ -166,7 +199,7 @@ try {
   if (sw) {
     await load();
     await send('Network.emulateNetworkConditions', {offline: true, latency: 0, downloadThroughput: -1, uploadThroughput: -1});
-    await send('Page.navigate', {url: base}); await sleep(1500);
+    await send('Page.navigate', {url: base}); await sleep(2600);
     const offline = await js(`!!document.querySelector('#playBtn') && document.querySelector('.hero img').naturalWidth > 0`).catch(() => false);
     check(offline, 'game opens with no network connection');
     await send('Network.emulateNetworkConditions', {offline: false, latency: 0, downloadThroughput: -1, uploadThroughput: -1});

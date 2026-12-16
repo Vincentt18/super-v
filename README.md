@@ -4,7 +4,7 @@
 
 A browser platformer about a shadow-wielding fighter. Slash, dash and cast shadow bolts through four realms, defeat the Shadow Knight, and outrun the rising void at the top of the Veil Spire.
 
-**▶ [Play now](https://vincentt18.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile. On a phone you can add it to your home screen: it then opens full screen and works offline.
+**▶ [Play now](https://vincentt18.github.io/super-v/)** — no install, runs in any modern browser on desktop or mobile. Tap **⤓ Install · Play offline** on the title screen (or, on iPhone, Share → Add to Home Screen) and it opens full screen and plays with no connection. On phones it switches to landscape when you tap to play.
 
 ## Features
 
@@ -77,6 +77,13 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.2 — 2026-12-16
+- Animated loading screen; on phones it ends with "Tap to play".
+- Install · Play offline button on the title screen (with Add to Home Screen steps on iPhone).
+- Phones switch to landscape automatically where the browser allows; elsewhere the game asks you to rotate, with a "Play in portrait" option.
+- Pause, music and fullscreen buttons now sit together at the top centre; the Lives, Time and Dash boxes are smaller.
+- Removed the duplicate jump button from the left side of the touch controls.
 
 ### v1.1 — 2026-12-16
 - Installable on phones (home-screen icon, full screen) and playable offline.

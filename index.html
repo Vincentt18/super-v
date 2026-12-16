@@ -101,9 +101,55 @@ kbd{font:750 12px ui-monospace,monospace;color:#f5efff;background:#ffffff16;bord
 @media (hover:none) and (pointer:coarse) and (orientation:landscape){.hud-actions{gap:6px}}
 @media (orientation:landscape) and (max-width:900px){.hud-right>.hud-dash{width:auto}.hud-right #dashStatus{display:none}}
 @media (orientation:portrait) and (max-width:900px){.hud-right,.hud.spire .hud-right{right:6px;width:min(220px,calc(100% - 140px))}.hud-hint{left:auto;right:6px;top:56px;bottom:auto;transform:none;max-width:calc(100% - 136px);white-space:normal;line-height:1.3}}
+.loader{position:fixed;inset:0;z-index:50;display:grid;place-items:center;background:radial-gradient(circle at 50% 42%,#1d1333 0%,#090810 62%);color:#f5efff;transition:opacity .6s ease,visibility .6s}
+.loader.done{opacity:0;visibility:hidden;pointer-events:none}.loader.done .loader-core{transform:scale(1.08)}
+.loader-core{display:grid;justify-items:center;gap:10px;padding:20px;text-align:center;transition:transform .6s ease}
+.loader-emblem{position:relative;width:clamp(80px,16vmin,124px);aspect-ratio:1;filter:drop-shadow(0 0 18px #a78bfa88);animation:loaderFloat 2.4s ease-in-out infinite}
+.loader-emblem svg{width:100%;height:100%;overflow:visible}
+.loader-ring{fill:none;stroke:#a78bfa66;stroke-width:2;stroke-dasharray:10 7;transform-origin:50% 50%;animation:loaderSpin 7s linear infinite}
+.loader-v{fill:none;stroke:#d8c8ff;stroke-width:9;stroke-linecap:round;stroke-linejoin:round;stroke-dasharray:100;stroke-dashoffset:100;animation:loaderDraw 1.1s .15s cubic-bezier(.6,0,.2,1) forwards,loaderGlow 1.8s 1.3s ease-in-out infinite}
+.loader-orbit{position:absolute;inset:-16%;animation:loaderSpin 3.2s linear infinite}
+.loader-orbit i{position:absolute;left:50%;top:0;width:8px;height:8px;margin-left:-4px;border-radius:50%;background:#c4b5fd;box-shadow:0 0 12px #a78bfa}
+.loader-orbit i:nth-child(2){top:auto;bottom:0;opacity:.55;transform:scale(.7)}.loader-orbit i:nth-child(3){top:50%;left:0;margin:-4px 0 0;opacity:.35;transform:scale(.5)}
+.loader-title{font-size:clamp(30px,7vmin,52px);font-weight:950;letter-spacing:-.06em;line-height:1;opacity:0;animation:loaderRise .7s .5s ease-out forwards}.loader-title span{color:#a78bfa}
+.loader-sub{font-size:11px;letter-spacing:.42em;margin-left:.42em;color:#bfb3d9;opacity:0;animation:loaderRise .7s .7s ease-out forwards}
+.loader-bar{width:min(240px,60vw);height:4px;margin-top:8px;border-radius:4px;background:#ffffff1c;overflow:hidden}
+.loader-bar i{display:block;width:8%;height:100%;border-radius:4px;background:linear-gradient(90deg,#8b5cf6,#d8c8ff);box-shadow:0 0 10px #a78bfa;transition:width .25s ease}
+.loader-status{min-height:1.2em;font-size:12px;letter-spacing:.04em;color:#a19bb4}
+.loader-tap{margin-top:6px;padding:12px 26px;border:0;border-radius:999px;background:#a78bfa;color:#120c1f;font:inherit;font-weight:900;letter-spacing:.12em;cursor:pointer;box-shadow:0 0 24px #a78bfa88;animation:loaderPulse 1.4s ease-in-out infinite}
+.loader-tap[hidden]{display:none}
+@keyframes loaderSpin{to{transform:rotate(360deg)}}@keyframes loaderDraw{to{stroke-dashoffset:0}}@keyframes loaderGlow{50%{stroke:#fff}}
+@keyframes loaderFloat{50%{transform:translateY(-6px)}}@keyframes loaderRise{from{opacity:0;transform:translateY(10px)}to{opacity:1;transform:none}}
+@keyframes loaderPulse{50%{transform:scale(1.06);box-shadow:0 0 36px #a78bfaaa}}
+.rotate-hint{position:fixed;inset:0;z-index:40;display:grid;place-content:center;justify-items:center;gap:10px;padding:24px;text-align:center;background:#090810f5}
+.rotate-hint[hidden]{display:none}.rotate-hint h2{margin:10px 0 0;font-size:22px}.rotate-hint p{margin:0 0 8px;color:#a19bb4}
+.rotate-phone{position:relative;width:46px;height:78px;border:3px solid #d8c8ff;border-radius:9px;box-shadow:0 0 20px #a78bfa66;animation:rotatePhone 2.2s ease-in-out infinite}
+.rotate-phone i{position:absolute;left:50%;bottom:5px;width:10px;height:3px;margin-left:-5px;border-radius:2px;background:#d8c8ff}
+@keyframes rotatePhone{0%,20%{transform:rotate(0)}50%,80%{transform:rotate(-90deg)}100%{transform:rotate(0)}}
+.install-btn{position:absolute;top:14px;right:14px;z-index:2;padding:8px 14px;border:0;border-radius:999px;background:#a78bfae6;color:#120c1f;font:inherit;font-size:12px;font-weight:900;letter-spacing:.08em;cursor:pointer;box-shadow:0 0 18px #a78bfa66}
+.install-btn[hidden]{display:none}
+@media (orientation:portrait) and (max-width:900px){.install-btn{top:8px;right:56px;padding:6px 10px;font-size:10px}}
 </style>
 </head>
 <body>
+<div class="loader" id="loader" role="status" aria-live="polite">
+ <div class="loader-core">
+  <div class="loader-emblem"><span class="loader-orbit" aria-hidden="true"><i></i><i></i><i></i></span><svg viewBox="0 0 100 100" aria-hidden="true"><path class="loader-ring" d="M50 6a44 44 0 1 1 0 88a44 44 0 1 1 0-88"/><path class="loader-v" d="M28 30 L50 74 L72 30"/></svg></div>
+  <div class="loader-title">SUPER <span>V</span></div>
+  <div class="loader-sub">SHADOWBOUND</div>
+  <div class="loader-bar"><i id="loaderBar"></i></div>
+  <div class="loader-status" id="loaderStatus">Gathering shadows…</div>
+  <button class="loader-tap" id="loaderTap" hidden>TAP TO PLAY</button>
+ </div>
+</div>
+<script>
+(function(){var bar=document.getElementById('loaderBar'),status=document.getElementById('loaderStatus'),p=8,msgs=['Gathering shadows…','Forging the blade…','Waking the realms…','Lighting the runes…'],m=0;
+function set(v){p=Math.max(p,Math.min(100,v));bar.style.width=p+'%'}
+var creep=setInterval(function(){set(p+(88-p)*.05)},100),talk=setInterval(function(){status.textContent=msgs[++m%msgs.length]},900);
+document.addEventListener('DOMContentLoaded',function(){set(50);var imgs=[].slice.call(document.images),done=0;function one(){done++;set(50+45*done/Math.max(1,imgs.length))}imgs.forEach(function(im){if(im.complete)one();else{im.addEventListener('load',one,{once:true});im.addEventListener('error',one,{once:true})}})});
+window.addEventListener('load',function(){clearInterval(creep);clearInterval(talk);set(100);status.textContent='Ready'});})();
+</script>
+<div class="rotate-hint" id="rotateHint" hidden role="dialog" aria-modal="true" aria-labelledby="rotateTitle"><div class="rotate-phone" aria-hidden="true"><i></i></div><h2 id="rotateTitle">Turn your phone sideways</h2><p>Super V plays best in landscape.</p><button class="btn" id="rotateSkip">PLAY IN PORTRAIT</button></div>
 <main class="app" id="app">
  <section class="shell" aria-label="Super V game">
   <div class="game-wrap" id="gameWrap"><canvas id="game" width="480" height="270" aria-label="Super V side-scrolling game canvas"></canvas>
@@ -119,7 +165,7 @@ kbd{font:750 12px ui-monospace,monospace;color:#f5efff;background:#ffffff16;bord
     <p class="tagline">The dark remembers your name.<br>Draw the blade. Become the shadow.</p>
     <div class="actions"><button class="btn primary" id="playBtn">PLAY <small>Continue your journey</small></button><button class="btn" id="howBtn">HOW TO PLAY <small>Controls & abilities</small></button><button class="btn" id="levelBtn">LEVEL SELECT <small>Choose your realm</small></button><button class="btn" id="settingsBtn">SETTINGS <small>Sound · accessibility</small></button></div>
     <div class="keyline"><kbd>A / D</kbd><kbd>SPACE</kbd> MOVE & JUMP <span style="margin-left:7px"><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> ARTS</span></div><div class="screen-footer"><span>PERSONAL BEST</span><strong id="bestScore">000000</strong></div>
-   </div><div class="hero"><img src="assets/super-v-classic.webp" alt="Super V, shadow-wielding fighter"></div><div class="brand-mark">SHADOWBOUND · VOL. 01</div></div></div>
+   </div><div class="hero"><img src="assets/super-v-classic.webp" alt="Super V, shadow-wielding fighter"></div><button class="install-btn" id="installBtn" hidden>⤓ INSTALL · PLAY OFFLINE</button><div class="brand-mark">SHADOWBOUND · VOL. 01</div></div></div>
    <div class="screen hidden" id="panelScreen" aria-modal="true" role="dialog"><div class="panel" id="panelContent"></div></div>
    <div class="screen hidden" id="pauseScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center">The veil holds its breath</div><h2 class="result-title">PAUSED</h2><img class="result-art" src="assets/super-v.webp" alt=""><p class="sub">Take a moment. The shadows will wait.</p><div class="actions" style="margin:auto"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="pauseSettingsBtn">SETTINGS</button><button class="btn" id="quitBtn">RETURN TO TITLE</button></div></div></div>
    <div class="screen hidden" id="resultScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center" id="resultEyebrow">The veil remembers</div><h2 class="result-title" id="resultTitle">VICTORY</h2><img class="result-art" src="assets/super-v.webp" alt=""><div class="grade-report" id="resultReport" hidden><strong class="grade-letter" id="gradeLetter">B</strong><div class="grade-stats"><div><span class="grade-star" id="gradeStar">☆</span> SECRET STAR</div><div class="grade-meter"><i id="gradeCoinFill"></i></div><small id="gradeCoinLabel">0 / 0 souls</small></div></div><p class="sub" id="resultText">A new path opens.</p><div class="actions" style="margin:auto;max-width:380px"><button class="btn primary" id="resultNext">CONTINUE</button><button class="btn" id="resultTitleBtn">TITLE</button></div></div></div>
@@ -453,7 +499,7 @@ function updateHUD(){
  else setHUDText('#hudHint',level.spireChase&&level.spireChase.active?'THE VOID RISES · Run left to the portal':level.vertical?'Ascend the Veil Spire · beware the wind':levelIndex===0&&player.x<250?'Space jump · J slash · K shadow bolt · L dash':'')
 }
 function showScreen(name){['titleScreen','panelScreen','pauseScreen','resultScreen'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==name))}
-function startGame(which=0){pressed.clear();audioWake();scoreValue=0;coins=0;player.lives=3+Math.min(2,safeStore.get('bonusLives',0));safeStore.set('bonusLives',0);player.health=3;player.mana=100;buildLevel(which);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden');if(gsapOK)gsap.fromTo('#hud',{opacity:0},{opacity:1,duration:.5})}
+function startGame(which=0){pressed.clear();audioWake();if(isTouch&&portraitMQ.matches&&!allowPortrait())enterLandscape();scoreValue=0;coins=0;player.lives=3+Math.min(2,safeStore.get('bonusLives',0));safeStore.set('bonusLives',0);player.health=3;player.mana=100;buildLevel(which);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden');if(gsapOK)gsap.fromTo('#hud',{opacity:0},{opacity:1,duration:.5});checkRotate()}
 function pauseGame(){if(view!=='playing')return;pressed.clear();view='paused';showScreen('pauseScreen')}
 function resumeGame(){if(view!=='paused'&&view!=='playing')return;pressed.clear();view='playing';showScreen('titleScreen');$('#titleScreen').classList.add('hidden')}
 function showResult(title,text,victory){saveRunProgress();view='result';$('#hud').classList.remove('active');$('#bestScore').textContent=String(bestScore).padStart(6,'0');$('#resultTitle').textContent=title;$('#resultText').textContent=text;$('#resultReport').hidden=!victory;$('#resultEyebrow').textContent=victory?'A legend written in violet':'The shadows claim their due';$('#resultNext').textContent=victory&&levelIndex<levelDefs.length-1?'NEXT REALM':'PLAY AGAIN';$('#resultNext').onclick=()=>{if(victory&&levelIndex<levelDefs.length-1){buildLevel(levelIndex+1);resumeGame()}else startGame(0)};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
@@ -461,6 +507,7 @@ function panel(kind){const content=$('#panelContent');let html='';if(kind==='how
  if(kind==='settings')html=`<div class="panel-head"><div><div class="eyebrow">Make it yours</div><h2>SETTINGS</h2></div><button class="close" data-close>✕</button></div><p class="sub">Saved on this device. Audio starts after your first interaction.</p><div class="rows">${settingRow('sound','Sound effects',settings.sound)}${settingRow('music','Chiptune music',settings.music)}${settingRow('left','Left-handed touch layout',settings.left)}${settingRow('reduce','Reduced motion',settings.reduce)}${settingRow('compact','Compact HUD',settings.compact)}${safeStore.get('hardUnlocked',false)?settingRow('hard','Hard mode',settings.hard):'<div class="row"><span>Hard mode</span><span>Clear all realms to unlock</span></div>'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn" data-open-shop>SOUL SHOP · ${souls} SOULS</button><button class="btn" data-close>DONE</button></div>`;
  if(kind==='shop'){const bonusLives=Math.min(2,safeStore.get('bonusLives',0)),atCap=bonusLives>=2;html=`<div class="panel-head"><div><div class="eyebrow">Spend your collected souls</div><h2>SOUL SHOP</h2></div><button class="close" data-close>✕</button></div><p class="sub">Wallet: <strong style="color:#f4ce69">${souls} souls</strong>. One extra starting life costs ${C.SOUL_LIFE_COST} souls. Maximum bonus: 2 lives.</p><button class="btn primary" data-buy-life ${souls<C.SOUL_LIFE_COST||atCap?'disabled':''}>${atCap?'LIFE BONUS LIMIT REACHED':`BUY +1 STARTING LIFE · ${C.SOUL_LIFE_COST} SOULS`}</button><div class="screen-footer"><span>Next run bonus</span><strong>${bonusLives} / 2 lives</strong></div>`}
  if(kind==='levels'){const unlocked=safeStore.get('unlocked',0);html=`<div class="panel-head"><div><div class="eyebrow">Choose your realm</div><h2>LEVEL SELECT</h2></div><button class="close" data-close>✕</button></div><p class="sub">Clear a realm to unlock the path ahead.</p><div class="level-grid">${levelCards(unlocked)}</div>`}
+ if(kind==='install')html=`<div class="panel-head"><div><div class="eyebrow">Play offline</div><h2>INSTALL SUPER V</h2></div><button class="close" data-close>✕</button></div><p class="sub">Add the game to your home screen. It opens full screen and plays with no connection.</p><div class="rows"><div class="row"><span>1. Tap the Share button in Safari</span><span>⬆︎</span></div><div class="row"><span>2. Choose “Add to Home Screen”</span><span>＋</span></div><div class="row"><span>3. Open Super V from your home screen</span><span>▶</span></div></div><button class="btn" data-close style="margin-top:14px;width:100%">GOT IT</button>`;
  content.innerHTML=html;showScreen('panelScreen');content.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{showScreen(view==='title'?'titleScreen':'pauseScreen')});content.querySelectorAll('[data-open-shop]').forEach(b=>b.onclick=()=>panel('shop'));content.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{if(!b.disabled)startGame(+b.dataset.level)});content.querySelectorAll('[data-buy-life]').forEach(b=>b.onclick=()=>{const bonusLives=safeStore.get('bonusLives',0);if(souls<C.SOUL_LIFE_COST||bonusLives>=2)return;souls-=C.SOUL_LIFE_COST;safeStore.set('souls',souls);safeStore.set('bonusLives',bonusLives+1);panel('shop')});content.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const key=b.dataset.setting;settings[key]=!settings[key];safeStore.set(key,settings[key]);if(key==='left'){const direction=settings.left?'row-reverse':'row';$('#landscapeTouch').style.flexDirection=direction;$('#portraitTouch').style.flexDirection=direction}if(key==='reduce'){gsapOK=!!window.gsap&&!settings.reduce;document.documentElement.classList.toggle('reduce-motion',settings.reduce);if(window.gsap)settings.reduce?gsap.globalTimeline.pause():gsap.globalTimeline.play()}if(key==='compact')document.body.classList.toggle('compact-hud',settings.compact);if(key==='music'&&settings.music)audioWake();panel('settings')})}
 function settingRow(key,label,on){return `<div class="row"><span>${label}</span><button class="toggle" data-setting="${key}" aria-label="Toggle ${label}">${on?'ON':'OFF'}</button></div>`}
 function levelCards(unlocked){
@@ -534,6 +581,32 @@ $('#panelScreen').addEventListener('click',e=>{if(e.target.id==='panelScreen'&&v
 document.body.classList.toggle('compact-hud',!!settings.compact);
 if('serviceWorker' in navigator&&/^https?:$/.test(location.protocol))addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 if(settings.left){document.body.classList.add('left-handed');$('#landscapeTouch').style.flexDirection='row-reverse';$('#portraitTouch').style.flexDirection='row-reverse'}
+// Loading screen, landscape on phones, and the install button
+const isTouch=matchMedia('(hover:none) and (pointer:coarse)').matches,portraitMQ=matchMedia('(orientation: portrait)');
+const isStandalone=()=>matchMedia('(display-mode: standalone), (display-mode: fullscreen)').matches||navigator.standalone===true;
+let pausedForRotate=false,installPrompt=null;
+function allowPortrait(){try{return sessionStorage.getItem('superV.allowPortrait')==='1'}catch(e){return false}}
+async function enterLandscape(){if(!isTouch)return;const wrap=$('#gameWrap');
+ try{if(!isStandalone()&&!document.fullscreenElement&&wrap.requestFullscreen)await wrap.requestFullscreen({navigationUI:'hide'})}catch(e){}
+ try{if(screen.orientation&&screen.orientation.lock)await screen.orientation.lock('landscape')}catch(e){}
+ checkRotate()}
+function checkRotate(){if(!isTouch)return;const show=portraitMQ.matches&&!allowPortrait()&&(view==='playing'||(pausedForRotate&&view==='paused'));
+ $('#rotateHint').hidden=!show;if(show&&view==='playing'){pauseGame();pausedForRotate=true}
+ if(!show&&pausedForRotate){pausedForRotate=false;if(view==='paused')resumeGame()}}
+portraitMQ.addEventListener('change',checkRotate);
+$('#rotateSkip').onclick=()=>{try{sessionStorage.setItem('superV.allowPortrait','1')}catch(e){}checkRotate()};
+function hideLoader(){const loader=$('#loader');if(!loader||loader.classList.contains('done'))return;loader.classList.add('done');setTimeout(()=>loader.remove(),700);
+ if(gsapOK&&view==='title'){gsap.fromTo('#titleScreen h1',{y:-24,opacity:0},{y:0,opacity:1,duration:.8,ease:'bounce.out'});gsap.fromTo('.hero img',{x:25,opacity:0},{x:0,opacity:1,duration:1.1,delay:.18,ease:'power2.out'})}}
+function finishLoading(){setTimeout(()=>{if(!isTouch){hideLoader();return}
+ $('#loaderTap').hidden=false;$('#loaderStatus').textContent=isStandalone()?'Ready':'Best played in landscape';
+ $('#loader').onclick=()=>{audioWake();enterLandscape();hideLoader()}},Math.max(0,(settings.reduce?0:1300)-performance.now()))}
+if(document.readyState==='complete')finishLoading();else addEventListener('load',finishLoading,{once:true});
+const isIOS=/iphone|ipad|ipod/i.test(navigator.userAgent)||(navigator.platform==='MacIntel'&&navigator.maxTouchPoints>1);
+function updateInstallBtn(){$('#installBtn').hidden=isStandalone()||!/^https?:$/.test(location.protocol)||!(installPrompt||isIOS)}
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;updateInstallBtn()});
+addEventListener('appinstalled',()=>{installPrompt=null;updateInstallBtn();toast('INSTALLED · Super V now plays offline',true)});
+$('#installBtn').onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;prompt.prompt();try{await prompt.userChoice}catch(e){}updateInstallBtn()}else if(isIOS)panel('install')};
+updateInstallBtn();
 if(gsapOK){gsap.fromTo('.hero img',{x:25,opacity:0},{x:0,opacity:1,duration:1.1,delay:.18,ease:'power2.out'});gsap.to('.hero img',{y:-7,duration:2.5,yoyo:true,repeat:-1,ease:'sine.inOut'})}
 resize();$('#bestScore').textContent=String(bestScore).padStart(6,'0');buildLevel(0);$('#toast').classList.remove('show');setTitle();requestAnimationFrame(frame);
 })();

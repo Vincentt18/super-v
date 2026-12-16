@@ -158,7 +158,38 @@ let audioCtx=null,master=null,musicTimer=0,musicStep=0,musicTick=0;
 function audioWake(){if(!audioCtx){audioCtx=new(window.AudioContext||window.webkitAudioContext)();master=audioCtx.createGain();master.gain.value=settings.sound?.16:0;master.connect(audioCtx.destination)}if(audioCtx.state==='suspended')audioCtx.resume();if(settings.music&&!musicTimer)startMusic()}
 function tone(freq,dur=.1,type='sine',vol=.12,slide=0){if(!settings.sound)return;audioWake();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(audioCtx.currentTime+dur)}
 function sfx(name){const sounds={jump:[420,.11,'square',.08,180],slash:[250,.12,'sawtooth',.09,440],bolt:[360,.18,'triangle',.1,700],dash:[120,.17,'sawtooth',.1,560],coin:[760,.09,'sine',.08,380],stomp:[180,.12,'square',.1,-70],power:[510,.3,'sine',.1,600],hit:[140,.2,'sawtooth',.12,-80],death:[230,.42,'triangle',.12,-180],boss:[90,.45,'sawtooth',.15,-45],win:[520,.55,'triangle',.1,500],fall:[95,.24,'square',.1,-35],crumble:[130,.2,'sawtooth',.09,-75],checkpoint:[620,.3,'sine',.08,250],formEnd:[330,.24,'triangle',.08,-100],phase:[145,.5,'sawtooth',.1,280]};const a=sounds[name];if(a)tone(...a)}
-function startMusic(){if(!audioCtx||musicTimer)return;const patterns=[[110,130.81,164.81,146.83,98,130.81,174.61,146.83],[98,123.47,146.83,164.81,110,146.83,185,164.81],[82.41,98,123.47,110,73.42,98,130.81,110],[130.81,164.81,196,174.61,146.83,196,220,196]];musicTimer=setInterval(()=>{if(!settings.music||view==='paused')return;const fast=!!(boss&&boss.phase===2);musicTick++;if(!fast&&musicTick%2)return;const notes=patterns[levelIndex]||patterns[0],f=notes[musicStep++%notes.length];tone(f,.28,'triangle',.027);if(musicStep%4===0)tone(f*2,.18,'sine',.014)},190)}
+// Music: an original slowed-phonk loop (distorted 808, clap, hats, pitched cowbell with reverb), sequenced ahead of time for tight timing.
+const PHONK={bpm:100,root:369.99,bass:92.5,realmKeys:[0,-2,-5,2],
+ bassBars:[0,0,-4,-2],
+ bass808:[[0,3,7,10],[0,3,7,10],[0,3,7,10],[0,3,7,10,12,14]],
+ bell:[[0,0],[3,0],[6,1],[8,0],[10,3],[12,1],[14,0],[16,7],[19,5],[22,3],[24,1],[26,3],[28,0],[30,-2],
+  [32,0],[35,0],[38,1],[40,3],[42,5],[44,3],[46,1],[48,8],[51,7],[54,5],[56,3],[58,1],[60,0],[62,1]]};
+let musicBus=null,musicDrive=null,musicVerb=null,noiseBuffer=null,musicNext=0;
+function setupMusicGraph(){
+ musicBus=audioCtx.createGain();musicBus.gain.value=.065;musicBus.connect(master);
+ const curve=new Float32Array(1024);for(let i=0;i<curve.length;i++){const x=i/(curve.length-1)*2-1;curve[i]=Math.tanh(3.2*x)}
+ musicDrive=audioCtx.createWaveShaper();musicDrive.curve=curve;const driveOut=audioCtx.createGain();driveOut.gain.value=.55;musicDrive.connect(driveOut);driveOut.connect(musicBus);
+ const rate=audioCtx.sampleRate,ir=audioCtx.createBuffer(2,Math.floor(rate*1.8),rate);
+ for(let ch=0;ch<2;ch++){const d=ir.getChannelData(ch);for(let i=0;i<d.length;i++)d[i]=(Math.random()*2-1)*Math.pow(1-i/d.length,3)}
+ musicVerb=audioCtx.createConvolver();musicVerb.buffer=ir;const verbOut=audioCtx.createGain();verbOut.gain.value=.35;musicVerb.connect(verbOut);verbOut.connect(musicBus);
+ noiseBuffer=audioCtx.createBuffer(1,Math.floor(rate*.5),rate);const n=noiseBuffer.getChannelData(0);for(let i=0;i<n.length;i++)n[i]=Math.random()*2-1}
+function play808(freq,t,len){const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type='sine';o.frequency.setValueAtTime(freq*2.6,t);o.frequency.exponentialRampToValueAtTime(freq,t+.05);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.9,t+.006);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(g);g.connect(musicDrive);o.start(t);o.stop(t+len+.02)}
+function playNoise(t,len,type,freq,vol,toVerb=0){const src=audioCtx.createBufferSource(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();src.buffer=noiseBuffer;f.type=type;f.frequency.value=freq;f.Q.value=type==='bandpass'?1.2:.7;g.gain.setValueAtTime(vol,t);g.gain.exponentialRampToValueAtTime(.001,t+len);src.connect(f);f.connect(g);g.connect(musicBus);if(toVerb){const s=audioCtx.createGain();s.gain.value=toVerb;g.connect(s);s.connect(musicVerb)}src.start(t);src.stop(t+len+.02)}
+function playCowbell(freq,t){const g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq*2.1;f.Q.value=2.5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.3);
+ [1,1.48].forEach(r=>{const o=audioCtx.createOscillator();o.type='square';o.frequency.value=freq*r;o.connect(f);o.start(t);o.stop(t+.32)});f.connect(g);g.connect(musicBus);g.connect(musicVerb)}
+function musicStepTime(){const fast=boss&&boss.phase===2?1.14:1,hard=level.hard?1.04:1;return 60/(PHONK.bpm*fast*hard)/4}
+function playMusicStep(step,t){
+ const key=Math.pow(2,(PHONK.realmKeys[levelIndex]||0)/12),bar=Math.floor(step/16)%4,beat=step%16,loopStep=step%64,dur=musicStepTime();
+ if(PHONK.bass808[bar].includes(beat))play808(PHONK.bass*key*Math.pow(2,PHONK.bassBars[bar]/12),t,dur*(beat===14?2:3.2));
+ if(beat===4||beat===12)playNoise(t,.16,'bandpass',1700,.75,.35);
+ if(beat%2===0)playNoise(t,.035,'highpass',7500,.22);
+ if(bar===3&&beat>=12){playNoise(t,.03,'highpass',8000,.16);playNoise(t+dur/2,.03,'highpass',8000,.14)}
+ if(boss&&boss.phase===2&&beat%2===1)playNoise(t,.03,'highpass',7800,.12);
+ const note=PHONK.bell.find(n=>n[0]===loopStep);if(note)playCowbell(PHONK.root*key*Math.pow(2,note[1]/12),t)}
+function startMusic(){if(!audioCtx||musicTimer)return;setupMusicGraph();musicTimer=setInterval(()=>{
+ if(!settings.music||!settings.sound||view!=='playing'){musicNext=0;return}
+ const now=audioCtx.currentTime;if(!musicNext||musicNext<now-.2)musicNext=now+.06;
+ while(musicNext<now+.14){playMusicStep(musicStep,musicNext);musicNext+=musicStepTime();musicStep++}},25)}
 function toggleMute(){settings.sound=!settings.sound;safeStore.set('sound',settings.sound);if(master)master.gain.value=settings.sound?.16:0;$('#muteBtn').textContent=settings.sound?'♫':'×';if(settings.sound)audioWake()}
 // Physics
 const player={x:44,y:150,w:15,h:29,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,jumps:0,health:3,lives:3,mana:100,invuln:0,dash:0,dashCD:0,dashSerial:0,slash:0,slashCD:0,slashSerial:0,anim:0,form:0,stompCombo:0,dead:false,respawnPending:false,deathTimer:0,squashX:1,squashY:1};

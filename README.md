@@ -11,6 +11,7 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Four hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle and the vertical Veil Spire. Each has its own mechanic: swinging blades, mana-draining fog, crumbling floors and crosswinds.
 - **A two-phase boss** whose attacks are each signalled before they land.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
+- **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It speeds up when the Shadow Knight enrages.
 - **Soul Shop:** spend collected souls on extra starting lives.
 - **Hard mode** unlocks after you clear all four realms.
 - **Accessibility:** reduced-motion setting, a Compact HUD option, a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
@@ -73,13 +74,14 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - **Code:** MIT license — see [LICENSE](LICENSE).
 - **Character art** (`assets/super-v-classic.webp`, `assets/super-v.webp`, `assets/og-image.jpg`, `assets/icon-*.png`): © the Super V author, all rights reserved. Not covered by the MIT license.
 - **Animation:** [GSAP](https://gsap.com) 3.12.5, included unmodified in `assets/gsap.min.js` under the [GSAP Standard License](https://gsap.com/standard-license).
-- Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files.
+- Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
 
 ### v1.1 — 2026-12-16
 - Installable on phones (home-screen icon, full screen) and playable offline.
 - New app icon featuring Super V.
+- New original slowed-phonk soundtrack while playing.
 - Compact HUD option in Settings; the run timer now shows only in hard mode.
 - Fixed the Lives, Time and Dash boxes jumping in size while playing.
 - Fixed the HUD overlapping on phones in both orientations.

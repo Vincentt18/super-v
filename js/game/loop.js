@@ -39,7 +39,7 @@ function update(dt){
  if(boss&&boss.dying){
   boss.deathTimer-=dt;boss.deathParticleTimer-=dt;
   if(boss.deathParticleTimer<=0&&boss.deathTimer>0){spawnBurst(boss.x+boss.w/2,level.floor-36,4,palette.violet);boss.deathParticleTimer=.07}
-  if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
+  if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}if(mode.type==='story')safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
  }
  const reachedGoal=level.vertical?Math.abs(player.x+player.w/2-level.goalX)<20&&Math.abs(player.y+player.h/2-level.goalY)<26:player.x>level.goal;
  if(!player.dead&&reachedGoal){

@@ -53,7 +53,7 @@ function bakeStaticLevel(){const layer=document.createElement('canvas');layer.wi
  level.staticLayer=layer}
 function realmGrade(){
  const total=Math.max(1,level.coinTotal||0),ratio=levelCoinCount/total;
- const grade=levelTime>=65&&ratio>=.55&&levelStarFound?'S':levelTime>=28&&ratio>=.3?'A':'B';
+ const left=levelTime/baseLevelTime(),grade=left>=65/150&&ratio>=.55&&levelStarFound?'S':left>=28/150&&ratio>=.3?'A':'B';
  if(levelAssisted)return {grade,ratio,bestTime:levelElapsed,assisted:true};
  const key='grade'+(levelIndex+1),statsKey='realmStats'+(levelIndex+1),old=safeStore.get(key,''),oldStats=safeStore.get(statsKey,null);const rank={B:1,A:2,S:3};
  const betterGrade=!old||rank[grade]>(rank[old]||0);
@@ -68,7 +68,7 @@ function renderGrade(result){
  const report=$('#resultReport');report.hidden=false;
  $('#gradeLetter').textContent=result.grade;
  $('#gradeStar').textContent=levelStarFound?'★':'☆';
- $('#gradeCoinFill').style.width=`${Math.round(result.ratio*100)}%`;
+ $('#gradeCoinFill').style.width=`${Math.round(Math.min(1,result.ratio)*100)}%`;
  $('#gradeCoinLabel').textContent=`${levelCoinCount} / ${level.coinTotal} souls`;
 }
 function nextLevel(){

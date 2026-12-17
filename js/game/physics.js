@@ -45,11 +45,11 @@ function hurt(fall=false,cause){
   player.lives--;progress.add('deaths');player.dead=true;player.health=0;player.respawnPending=player.lives>0;player.deathTimer=.4;
   spawnBurst(player.x+player.w/2,player.y+player.h/2,24,palette.violet);sfx('death');
   if(player.respawnPending)toast('A rune catches your fading soul.');
-  else setTimeout(()=>showResult('GAME OVER',`Soul score ${String(scoreValue).padStart(6,'0')} · Your legend will continue.`,false),550)
+  else gameOverTimer=setTimeout(()=>showResult('GAME OVER',`Soul score ${String(scoreValue).padStart(6,'0')} · Your legend will continue.`,false),550)
  }else if(fall){player.x=level.checkpoint;player.y=level.checkpointY-2;player.riding=null;if(level.tide)tideToLow()}
 }
 // Game modes and twists
-let mode={type:'story'},levelDamage=0,levelVoidCaught=false,ghostRec=[],ghost=null;
+let gameOverTimer=0,mode={type:'story'},levelDamage=0,levelVoidCaught=false,ghostRec=[],ghost=null;
 function maxHealth(){return mode.twist==='onehp'?1:assistOn('hearts')?5:3}
 function gravity(){return mode.twist==='moon'?C.GRAVITY*.62:C.GRAVITY}
 function baseLevelTime(){return Math.round(C.LEVEL_TIME*(level.hard?.8:1)*(mode.twist==='rush'?.5:1))}

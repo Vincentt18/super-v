@@ -114,6 +114,15 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 
 ## Changelog
 
+### v1.7.1 — 2026-12-17
+- Fixed: souls from ? blocks counted toward the realm's soul total, so the result could read "13 / 12 souls" and make an S grade easier. They still add to your souls, but not to the grade.
+- Fixed: quitting to the title right after losing your last heart could show GAME OVER on top of the title screen.
+- Fixed: beating the Shadow Knight in the Daily or Boss Rush unlocked story realms.
+- The Daily's ? blocks now give the same drops to everyone on the same day.
+- Enemies only hurt you when you actually touch them; stomps and dash hits keep their generous range.
+- Grade time limits scale with the realm's time, so hard mode's S and A need the same share of the clock as normal.
+- Install description says five realms; store text no longer lists hard mode twice.
+
 ### v1.7 — 2026-12-17
 - Assist mode (Settings → Game): game speed 85% or 70%, five hearts, no time limit, harmless tide, invincibility. Story mode only; assisted clears still open the next realm but don't record grades, best times or achievements, and the HUD shows an ASSIST badge.
 - Tutorial signposts in the Ruined Dungeon explain double jump, spikes, cracked blocks, stomping, crawlers, runes, dash and the shadow bolt as you reach them. They name the key, controller button or touch button you are using, and can be turned off (Settings → Game).

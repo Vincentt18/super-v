@@ -27,12 +27,14 @@ function updateEntities(dt){
   else e.speed=(e.type==='wisp'?34:e.type==='crawler'?26:e.type==='drowned'?32:36)*(level.hard?1.2:1);
   const enemyDx=e.x+e.w/2-(player.x+player.w/2),slashRange=enemyDx*player.face>0&&Math.abs(enemyDx)<38&&Math.abs(e.y-(player.y+12))<28;
   if(player.slash>0&&slashRange&&e.lastSlashSerial!==player.slashSerial){e.lastSlashSerial=player.slashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.06);shake=Math.max(shake,2.2);spawnBurst(e.x+e.w/2,e.y+e.h/2,6,'#ffffff');sfx('slash');if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.bright)}continue}
+  // near: the old generous box, for the player's own stomps and dashes; touching: real overlap with a little leeway, for damage
   if(Math.abs(e.x-player.x)<28&&Math.abs(e.y-player.y)<34){
    if(e.dormant)continue;
+   const touching=player.x+player.w>e.x+3&&player.x<e.x+e.w-3&&player.y+player.h>e.y+3&&player.y<e.y+e.h-2;
    if(player.vy>80&&player.y+player.h<e.y+12&&e.type!=='crawler'){e.alive=false;progress.add('enemies');player.vy=-260;player.jumps=1;player.stompCombo++;player.squashX=.85;player.squashY=1.2;hitStop=Math.max(hitStop,.035);score(150+player.stompCombo*25);sfx('stomp',1+Math.min(player.stompCombo,6)*.12);if(player.stompCombo>1)floatText(player.x,player.y-6,'×'+player.stompCombo)}
    else if(player.dash>0){if(e.type==='crawler'||e.lastDashSerial===player.dashSerial)continue;e.lastDashSerial=player.dashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.035);if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.violet)}}
    else if(e.type==='crawler'&&player.slash>0)continue;
-   else hurt()
+   else if(touching)hurt()
   }
  }
  for(const p of projectiles){
@@ -47,7 +49,7 @@ function updateEntities(dt){
  for(const it of items){
   if(it.got||Math.abs(player.x-it.x)>=16||Math.abs(player.y-it.y)>=27)continue;
   it.got=true;
-  if(it.type==='coin'){coins++;levelCoinCount++;souls++;progress.add('souls');score(100);coinChain=worldFrame-lastCoinFrame<40?Math.min(coinChain+1,7):0;lastCoinFrame=worldFrame;sfx('coin',Math.pow(2,coinChain/6));floatText(it.x,it.y,'+100');if(gsapOK)gsap.fromTo('#coinIcon',{rotation:0},{rotation:360,duration:.3,transformOrigin:'50% 50%'})}
+  if(it.type==='coin'){coins++;if(!it.bonus)levelCoinCount++;souls++;progress.add('souls');score(100);coinChain=worldFrame-lastCoinFrame<40?Math.min(coinChain+1,7):0;lastCoinFrame=worldFrame;sfx('coin',Math.pow(2,coinChain/6));floatText(it.x,it.y,'+100');if(gsapOK)gsap.fromTo('#coinIcon',{rotation:0},{rotation:360,duration:.3,transformOrigin:'50% 50%'})}
   else if(it.type==='star'){levelStarFound=true;score(1000);toast('SECRET STAR · +1000',true);sfx('power')}
   else{
    if(it.type==='health')player.health=Math.min(maxHealth(),player.health+1);
@@ -90,7 +92,8 @@ function updateEntities(dt){
 }
 function bossCenterX(){return boss.x+boss.w/2}
 function groundAhead(e){const x=e.x+(e.dir>0?e.w+5:-5),y=e.y+e.h+5,hasGround=surfaces=>surfaces.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h+18);return hasGround(level.solids)||hasGround(level.oneways)||hasGround(level.platforms)}
-function spawnReward(x,y){const types=['coin','coin','coin','health','mana','form','life'];const type=types[Math.floor(Math.random()*types.length)];items.push({x:x+10,y:y-15,type,got:false})}
+// ? block drops: random in story; in the Daily they follow the date and the block's position, so everyone gets the same
+function spawnReward(x,y){const types=['coin','coin','coin','health','mana','form','life'];let roll=Math.random();if(mode.type==='daily'){let h=2166136261;for(const ch of mode.date+':'+x+':'+y)h=Math.imul(h^ch.charCodeAt(0),16777619);roll=(h>>>0)/4294967296}const type=types[Math.floor(roll*types.length)];items.push({x:x+10,y:y-15,type,got:false,bonus:true})}
 let scoreValue=0,bestScore=safeStore.get('best',0),coins=0,souls=safeStore.get('souls',0),levelCoinCount=0,levelStarFound=false,levelIndex=0,levelTime=C.LEVEL_TIME,levelElapsed=0,checkpointScore=0,worldFrame=0,lastRunTimeHudTick=-1,lastDashRingFill='';
 function score(n){scoreValue+=n;if(scoreValue>bestScore){bestScore=scoreValue;$('#bestScore').textContent=String(bestScore).padStart(6,'0')}if(gsapOK)gsap.fromTo('#score',{scale:1.16},{scale:1,duration:.22,transformOrigin:'left center'})}
 function saveRunProgress(){safeStore.set('best',bestScore);safeStore.set('souls',souls)}

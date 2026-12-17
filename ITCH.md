@@ -47,7 +47,7 @@ Screenshots: take 3–5 in game (the Spire void chase, the Flooded Crypt at high
 > - **Veil Spire:** climb through crosswinds, then outrun the rising void
 > - **Flooded Crypt:** the tide comes in on a timer, and the Drowned rise with it
 >
-> **More to play:** a Daily Challenge with a twist (the same for everyone, so share your time), Boss Rush, Time Attack against your own ghost, 16 achievements that unlock cape and aura colours, a hard mode that remixes every realm, and a secret for anyone who finds all five hidden stars, and a hard mode.
+> **More to play:** a Daily Challenge with a twist (the same for everyone, so share your time), Boss Rush, Time Attack against your own ghost, 16 achievements that unlock cape and aura colours, a hard mode that remixes every realm, and a secret for anyone who finds all five hidden stars.
 >
 > **Plays your way:** keyboard, controller (menus too) or touch. Remap every key and button, resize the touch buttons, turn on high-contrast warnings or reduced motion. Progress saves in your browser, with save codes to move it between devices.
 >

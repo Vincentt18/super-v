@@ -13,5 +13,17 @@ window.createSuperVLevels = function() {
   // The tide floods the floor every ~13 seconds: ledges on row 7 or higher stay above the high-water line.
   {name:'FLOODED CRYPT',theme:'crypt',tide:true,boss:false,floor:228,width:1440,map:makeTileMap(60,[[8,4,'==='],[7,8,'===='],[6,9,'ooo'],[8,2,'ooo'],[8,13,'N'],[7,14,'S'],[6,18,'M'],[6,20,'W'],[8,20,'oooo'],[7,22,'=='],[6,24,'XQ'],[7,27,'====='],[6,28,'ooo'],[9,30,'R'],[7,34,'A'],[9,35,'^^'],[7,38,'===='],[5,39,'oo'],[6,40,'H'],[8,44,'=='],[7,44,'C'],[6,46,'====='],[4,48,'*'],[8,51,'ooo'],[7,53,'==='],[9,12,'U'],[9,25,'U'],[9,41,'U'],[9,52,'U'],[9,57,'G'],[10,0,floorTiles(60,[[0,16],[18,14],[34,12],[48,12]])]])}
  ];
+ // Hard mode remix: extra enemies, spikes and blades on top of each realm (story hard mode only)
+ const HARD=[
+  [[7,10,'S'],[9,31,'^^'],[7,27,'A'],[4,47,'B'],[7,55,'W']],
+  [[7,4,'S'],[8,30,'C'],[9,44,'^^'],[7,55,'A'],[4,30,'f']],
+  [[7,4,'S'],[8,18,'A'],[9,44,'^^'],[4,9,'B']],
+  [[6,12,'B'],[12,10,'W'],[4,12,'W']],
+  [[9,36,'U'],[7,50,'S'],[5,30,'W']]
+ ];
+ const overlay=(map,extra)=>{const rows=map.map(r=>r.split(''));for(const [row,start,tiles] of extra)for(let i=0;i<tiles.length;i++)if(rows[row]&&start+i<rows[row].length)rows[row][start+i]=tiles[i];return rows.map(r=>r.join(''))};
+ defs.forEach((d,i)=>{if(HARD[i])d.hardMap=overlay(d.map,HARD[i])});
+ // Secret sixth realm, opened by finding all five hidden stars. The void swells like the crypt's tide, but faster.
+ defs.secret={name:'VOID SANCTUM',theme:'void',tide:true,tideLow:5.5,boss:false,floor:228,width:1440,secret:true,map:makeTileMap(60,[[7,3,'===='],[6,4,'ooo'],[9,8,'^^'],[7,9,'==='],[4,15,'B'],[8,13,'ooo'],[6,17,'W'],[7,17,'===='],[6,22,'M'],[7,25,'A'],[7,26,'===='],[6,26,'ooo'],[3,28,'D'],[9,30,'R'],[7,31,'==='],[5,33,'W'],[6,34,'M'],[7,37,'===='],[8,39,'oo'],[9,41,'^^'],[6,42,'===='],[4,44,'*'],[9,44,'U'],[7,46,'=='],[6,48,'M'],[7,51,'===='],[6,51,'oooo'],[9,52,'U'],[6,55,'H'],[9,57,'G'],[10,0,floorTiles(60,[[0,10],[10,3,'~'],[13,9],[24,10],[36,3,'~'],[39,9],[50,10]])]])};
  return defs;
 };

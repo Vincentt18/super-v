@@ -6,7 +6,7 @@ window.createSuperVRenderer=function(s){
  function mixColor(a,b,t){const parse=h=>[1,3,5].map(i=>parseInt(h.slice(i,i+2),16));const x=parse(a),y=parse(b);return '#'+x.map((v,i)=>Math.round(v+(y[i]-v)*t).toString(16).padStart(2,'0')).join('')}
  function drawBackground(){
   const {level,camera,worldFrame,player}=s,theme=level.theme||'dungeon';
-  let colors={dungeon:['#11101e','#211633','#34234c'],forest:['#0b1518','#102529','#18363a'],castle:['#100c1c','#27142c','#462044'],spire:['#241b43','#42345e','#786b8b'],crypt:['#08121c','#0f2333','#17384a']}[theme];
+  let colors={dungeon:['#11101e','#211633','#34234c'],forest:['#0b1518','#102529','#18363a'],castle:['#100c1c','#27142c','#462044'],spire:['#241b43','#42345e','#786b8b'],crypt:['#08121c','#0f2333','#17384a'],void:['#07040f','#1a0a2e','#2d0f45']}[theme];
   if(theme==='spire'){
    const topY=level.spireChase&&level.spireChase.sourceY||level.goalY;
    const progress=clamp((level.floor-(player.y+player.h/2))/(level.floor-topY),0,1);
@@ -74,6 +74,7 @@ window.createSuperVRenderer=function(s){
    const blink=.45+Math.sin(worldFrame*.3)*.25;ctx.globalAlpha=blink;ctx.textAlign='center';ctx.font='bold 9px sans-serif';
    if(boss.pendingPattern===0){ctx.fillStyle='#d7b3ff';ctx.fillText('EMBER',0,level.floor-79);for(let i=-1;i<=1;i++){ctx.beginPath();ctx.arc(i*9,level.floor-69,3,0,Math.PI*2);ctx.fill()}}
    else if(boss.pendingPattern===1){ctx.fillStyle='#ff8798';ctx.fillText('SPIKES',0,level.floor-79);for(const x of boss.spikeTargets){const tx=x-(boss.x+boss.w/2);ctx.beginPath();ctx.moveTo(tx,level.floor);ctx.lineTo(tx+10,level.floor-9);ctx.lineTo(tx+20,level.floor);ctx.closePath();ctx.strokeStyle='#ff8798';ctx.stroke();ctx.fillStyle='#ff8798';ctx.fillRect(tx,level.floor-2,20,2)}}
+   else if(boss.pendingPattern===3){ctx.fillStyle='#ffd36d';ctx.fillText('QUAKE · JUMP',0,level.floor-79);ctx.strokeStyle='#ffd36d';ctx.lineWidth=2;for(const d of [-1,1]){ctx.beginPath();ctx.moveTo(d*14,level.floor-6);ctx.lineTo(d*34,level.floor-6);ctx.lineTo(d*28,level.floor-11);ctx.moveTo(d*34,level.floor-6);ctx.lineTo(d*28,level.floor-1);ctx.stroke()}}
    else{const tx=boss.teleportTarget-(boss.x+boss.w/2);ctx.fillStyle='#d8c8ff';ctx.fillText('SHIFT',tx,level.floor-66);ctx.strokeStyle='#d8c8ff';ctx.beginPath();ctx.moveTo(tx,level.floor-61);ctx.lineTo(tx+7,level.floor-54);ctx.lineTo(tx,level.floor-47);ctx.lineTo(tx-7,level.floor-54);ctx.closePath();ctx.stroke()}
   }
   ctx.restore();
@@ -108,13 +109,13 @@ window.createSuperVRenderer=function(s){
   ctx.fill();if(enemy&&hc){ctx.shadowBlur=0;ctx.strokeStyle='#120a00';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore()}
  function drawWater(t){
   const {camera,worldFrame,level}=s,top=t.y,x0=camera.x-10,w=C.W+20;if(top>level.floor+40)return;
-  const g=ctx.createLinearGradient(0,top,0,top+80);g.addColorStop(0,'#3fd2d866');g.addColorStop(1,'#0a3b4daa');ctx.fillStyle=g;ctx.fillRect(x0,top,w,level.floor+100-top);
-  ctx.strokeStyle=t.warning?(s.contrast?'#ffe14d':'#ff9fb0'):'#9ff4f2';ctx.lineWidth=t.warning?3:2;ctx.setLineDash(t.warning?[6,4]:[]);ctx.globalAlpha=.85;ctx.beginPath();
+  const V=level.theme==='void',g=ctx.createLinearGradient(0,top,0,top+80);g.addColorStop(0,V?'#b36bff66':'#3fd2d866');g.addColorStop(1,V?'#2a0a4aaa':'#0a3b4daa');ctx.fillStyle=g;ctx.fillRect(x0,top,w,level.floor+100-top);
+  ctx.strokeStyle=t.warning?(s.contrast?'#ffe14d':'#ff9fb0'):V?'#e0b3ff':'#9ff4f2';ctx.lineWidth=t.warning?3:2;ctx.setLineDash(t.warning?[6,4]:[]);ctx.globalAlpha=.85;ctx.beginPath();
   for(let x=Math.floor(x0/8)*8;x<=x0+w;x+=8){const y=top+Math.sin(x*.05+worldFrame*.08)*2.2;x===Math.floor(x0/8)*8?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
   // warning by shape too: pulsing ▲ markers on the high-water line (a gentle pulse, not a hard blink)
   if(t.warning){ctx.globalAlpha=.6+.4*Math.sin(worldFrame*.2);ctx.fillStyle=s.contrast?'#ffe14d':'#ffc2cc';for(let x=Math.floor(x0/96)*96+36;x<x0+w;x+=96){ctx.beginPath();ctx.moveTo(x,t.high-12);ctx.lineTo(x+6,t.high-2);ctx.lineTo(x-6,t.high-2);ctx.fill();ctx.fillStyle='#1a0d10';ctx.fillRect(x-.5,t.high-9,1.5,4);ctx.fillRect(x-.5,t.high-4,1.5,1.5);ctx.fillStyle=s.contrast?'#ffe14d':'#ffc2cc'}ctx.globalAlpha=1}
   // high-water mark on the walls, so players can see how far the tide will rise
-  ctx.fillStyle='#9ff4f255';for(let x=Math.floor(x0/48)*48;x<x0+w;x+=48)ctx.fillRect(x,t.high-1,22,2)}
+  ctx.fillStyle=V?'#e0b3ff55':'#9ff4f255';for(let x=Math.floor(x0/48)*48;x<x0+w;x+=48)ctx.fillRect(x,t.high-1,22,2)}
  function drawLevel(){
   const {level,camera,worldFrame,runePulse,player,items,enemies,boss,hazards,projectiles}=s;
   drawBackground();ctx.save();ctx.translate(-camera.x,-camera.y);ctx.drawImage(level.staticLayer,0,0);
@@ -125,6 +126,8 @@ window.createSuperVRenderer=function(s){
   if(level.vertical){ctx.save();ctx.translate(level.goalX,level.goalY);ctx.shadowColor=level.spireChase&&level.spireChase.active?'#ffe5bd':'#c4b5fd';ctx.shadowBlur=16;ctx.strokeStyle='#d9c8ff';ctx.lineWidth=2;ctx.strokeRect(-10,-19,20,38);ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(0,0,4+Math.sin(worldFrame*.12)*1.5,0,Math.PI*2);ctx.fill();ctx.restore()}
   if(level.spireChase&&level.spireChase.active){const chase=level.spireChase;const voidGlow=ctx.createLinearGradient(0,chase.voidY,0,chase.voidY+52);voidGlow.addColorStop(0,'#ff577955');voidGlow.addColorStop(1,'#300b2455');ctx.fillStyle=voidGlow;ctx.fillRect(0,chase.voidY,level.width,level.floor+320-chase.voidY);ctx.fillStyle='#ff8690';ctx.globalAlpha=.7;ctx.fillRect(0,chase.voidY,level.width,2);ctx.globalAlpha=1}
   hazards.forEach(h=>{if(!inCamera(h.x,h.w||0))return;if(h.type==='spikes'){const baseY=h.y+h.h,hc=s.contrast;ctx.fillStyle=hc?'#ffffff':'#d5cced';ctx.strokeStyle='#14101c';ctx.lineWidth=1;for(let x=h.x;x<h.x+h.w;x+=10){ctx.beginPath();ctx.moveTo(x,baseY);ctx.lineTo(x+5,baseY-9);ctx.lineTo(x+10,baseY);ctx.fill();if(hc)ctx.stroke()}ctx.fillStyle='#fa7a86';ctx.fillRect(h.x,baseY-2,h.w,2)}});
+  // boss quake shockwaves: a low violet crest rolling along the floor (jump over it)
+  hazards.forEach(h=>{if(h.type!=='wave'||!inCamera(h.x,h.w))return;ctx.save();ctx.fillStyle='#c48bff';ctx.shadowColor='#c48bff';ctx.shadowBlur=10;const crest=Math.sin(h.t*30)*1.5;ctx.beginPath();ctx.moveTo(h.x,h.y+h.h);ctx.quadraticCurveTo(h.x+h.w/2,h.y-4+crest,h.x+h.w,h.y+h.h);ctx.fill();ctx.fillStyle='#fff1';ctx.fillRect(h.x-h.vx*.05,h.y+h.h-3,h.w,3);ctx.restore()});
   hazards.forEach(h=>{if(h.type!=='blade'||!inCamera(h.anchorX))return;ctx.save();ctx.strokeStyle='#9181a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(h.anchorX,h.anchorY);ctx.lineTo(h.cx||h.anchorX,h.cy||h.anchorY+h.length);ctx.stroke();ctx.translate(h.cx||h.anchorX,h.cy||h.anchorY+h.length);ctx.rotate(h.angle||0);ctx.fillStyle='#d7cfeb';ctx.shadowColor='#ae8fff';ctx.shadowBlur=7;ctx.beginPath();ctx.moveTo(-5,-9);ctx.lineTo(5,-9);ctx.lineTo(3,8);ctx.lineTo(0,12);ctx.lineTo(-3,8);ctx.closePath();ctx.fill();ctx.restore()});
   hazards.forEach(h=>{if(h.type!=='falling'||!inCamera(h.x,h.w))return;ctx.fillStyle=h.triggered?'#70556c':'#352c43';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.strokeStyle='#d69bb2';ctx.strokeRect(h.x+.5,h.y+.5,h.w-1,h.h-1);ctx.fillStyle='#b9a2c6';ctx.fillRect(h.x+4,h.y+5,3,3);ctx.fillRect(h.x+12,h.y+12,4,3)});
   items.forEach(it=>{const distance=Math.hypot(player.x+player.w/2-it.x,player.y+player.h/2-it.y);if(it.got||!inCamera(it.x,8)||it.hidden&&distance>120)return;const bob=Math.sin(worldFrame*.06+it.x)*2;ctx.save();ctx.translate(it.x,it.y+bob);

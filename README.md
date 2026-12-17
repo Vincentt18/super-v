@@ -9,17 +9,18 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 ## Features
 
 - **Five hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle, the vertical Veil Spire and the Flooded Crypt. Each has its own mechanic: swinging blades, mana-draining fog, crumbling floors, crosswinds and a rising tide.
-- **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap), Boss Rush (the Shadow Knight, then his faster Ascended form), and Time Attack against a ghost of your best run.
+- **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap, and keep a daily streak going), Boss Rush (the Shadow Knight, then his faster Ascended form), and Time Attack against a ghost of your best run.
 - **A two-phase boss** whose attacks are each signalled before they land.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
 - **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
 - **Soul Shop:** spend collected souls on extra starting lives.
-- **Records and Wardrobe:** story and mode stats, 15 achievements, and cape and aura colours that achievements unlock.
+- **Records and Wardrobe:** story and mode stats, 16 achievements, and cape and aura colours that achievements unlock.
 - **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
-- **Hard mode** unlocks after you clear every realm.
+- **Hard mode** unlocks after you clear every realm: each realm is remixed with extra enemies, spikes and blades, and the Shadow Knight learns a new quake attack.
+- **A secret realm** for players who find all five hidden stars.
 - **Plays on anything:** every menu works with a controller (d-pad, A, B) or the arrow keys; Graphics: Auto drops to a Lite mode on slow phones.
 - **Save codes:** copy your progress as text to back it up or move it to another device (Settings → Game).
-- **Accessibility:** remappable keyboard and controller buttons, high-contrast warnings (every warning also has a shape cue), adjustable touch buttons (size, transparency, height, position), separate master and music volume, reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
+- **Accessibility:** remappable keyboard and controller buttons, high-contrast warnings (every warning also has a shape cue), adjustable text size, adjustable touch buttons (size, transparency, height, position), separate master and music volume, reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
 
 ## Controls
 
@@ -64,7 +65,9 @@ It serves the game locally and plays it in headless Chrome at desktop, phone-lan
 ## Project layout
 
 ```
-index.html          Game loop, physics, entities, menus and HUD
+index.html          Page markup and the loading screen
+css/style.css       All styles
+js/game.js          Game loop, physics, enemies, boss, levels, HUD and menus
 js/level-data.js    The five realm tile maps (one character per tile)
 js/rendering.js     Canvas drawing for the level, player, enemies, boss and water
 js/audio.js         Sound effects and the synthesized soundtrack
@@ -85,7 +88,7 @@ sw.js               Offline support; bump CACHE when files change
 tests/smoke.mjs     Automated smoke test (npm test)
 ```
 
-To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `index.html`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only), `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
+To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only), `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
 
 ## Credits and licenses
 
@@ -95,6 +98,13 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.6 — 2026-12-17
+- Daily streak: clear the Daily on days in a row to build a 🔥 streak, shown in Game Modes, on the result screen and in your shared result.
+- Hard mode is remixed: every realm gets extra enemies, spikes or blades, and the Shadow Knight (and the Ascended Knight in Boss Rush) gains a quake attack: shockwaves roll along the floor and must be jumped.
+- A secret sixth realm opens when you find all five hidden stars. Clearing it earns a new achievement and the Abyss aura.
+- Text size setting (Normal, Large, X-Large) for menus, hints and messages (Settings → Display).
+- Code: the styles moved to `css/style.css` and the game code to `js/game.js`; `index.html` is now just the page.
 
 ### v1.5 — 2026-12-17
 - Game feel: landing dust (bigger on hard landings, with a thud), running dust, a stronger hit-pause and spark when a slash connects, rising pitch on stomp chains and soul pickups, a red flash when hurt, and a white flash with slow motion on the final blow to a boss.

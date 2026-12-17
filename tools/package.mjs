@@ -7,7 +7,7 @@ import {deflateRawSync} from 'node:zlib';
 import {fileURLToPath} from 'node:url';
 
 const root = join(fileURLToPath(import.meta.url), '..', '..');
-const INCLUDE = ['index.html', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'js', 'assets'];
+const INCLUDE = ['index.html', 'favicon.svg', 'manifest.webmanifest', 'sw.js', 'LICENSE', 'css', 'js', 'assets'];
 const SKIP = [/^assets\/super-v(-classic)?\.png$/]; // full-size source art, not used by the game
 
 function walk(path) {

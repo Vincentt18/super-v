@@ -228,7 +228,7 @@ try {
   await click('#recordsBtn'); await sleep(300);
   const rec = await js(`({ach: document.querySelectorAll('#panelContent .achievement').length, stats: document.querySelectorAll('#panelContent .stat').length, jumps: document.querySelector('#panelContent').textContent})`);
   await click('[data-close]'); await sleep(300);
-  check(rec.ach === 15 && rec.stats >= 6, 'Records shows stats and 15 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
+  check(rec.ach === 16 && rec.stats >= 6, 'Records shows stats and 16 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
 
   // wardrobe, controller and touch settings, modes intro
   await click('#recordsBtn'); await sleep(300);
@@ -236,7 +236,7 @@ try {
   await click('[data-open-wardrobe]'); await sleep(300);
   const looks = await js(`({all: document.querySelectorAll('[data-look]').length, worn: document.querySelectorAll('.look.on').length})`);
   await click('[data-close]'); await sleep(300);
-  check(modeStats && looks.all === 11 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
+  check(modeStats && looks.all === 12 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
   await click('#settingsBtn'); await sleep(300); await click('[data-tab="controls"]'); await sleep(200); await click('[data-open-gamepad]'); await sleep(300);
   const pad = await js(`[...document.querySelectorAll('[data-padbind]')].map(b => b.textContent).join(',')`);
   await click('[data-open-settings]'); await sleep(200); await click('[data-open-touch]'); await sleep(300);
@@ -283,6 +283,22 @@ try {
   await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'Escape', key: 'Escape', windowsVirtualKeyCode: 27}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'Escape', key: 'Escape'}); await sleep(300);
   const closed = await js(`document.querySelector('#panelScreen').classList.contains('hidden')`);
   check(navFocus === 'modesBtn' && opened && closed, 'Menus work with arrow keys, Enter and Esc', JSON.stringify({navFocus, opened, closed}));
+
+  // the secret realm stays hidden until all five stars are found; text size applies
+  await click('#levelBtn'); await sleep(300);
+  const secretBefore = await js(`document.querySelectorAll('.secret-card').length`);
+  await click('[data-close]'); await sleep(200);
+  await js(`localStorage.setItem('superV.secretOpen', 'true')`);
+  await click('#levelBtn'); await sleep(300);
+  const secretAfter = await js(`document.querySelectorAll('.secret-card').length`);
+  await click('[data-level="5"]'); await sleep(1300);
+  const secretLabel = await js(`document.querySelector('#levelLabel').textContent`);
+  await quit(); await js(`localStorage.removeItem('superV.secretOpen')`);
+  check(secretBefore === 0 && secretAfter === 1 && secretLabel.startsWith('06'), 'Secret realm is hidden, then opens and plays', JSON.stringify({secretBefore, secretAfter, secretLabel}));
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="display"]'); await sleep(200); await click('[data-text-size]'); await sleep(200);
+  const zoom = await js(`getComputedStyle(document.querySelector('#panelContent>*')).zoom`);
+  await click('[data-text-size]'); await sleep(150); await click('[data-text-size]'); await sleep(150); await click('[data-close]'); await sleep(300);
+  check(Math.abs(zoom - 1.15) < .01, 'Text size: Large enlarges menus', String(zoom));
 
   // Flooded Crypt tide hint
   await startRealm(4); await sleep(300);

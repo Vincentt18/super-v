@@ -16,7 +16,8 @@ window.createSuperVProgress=function(s){
   {id:'hard_steel',name:'Hard Steel',desc:'Clear a realm in hard mode.'},
   {id:'gauntlet',name:'Gauntlet',desc:'Finish Boss Rush.'},
   {id:'ghost_buster',name:'Ghost Buster',desc:'Beat your own Time Attack ghost.'},
-  {id:'daily_devotion',name:'Daily Devotion',desc:'Complete a Daily Challenge.'}
+  {id:'daily_devotion',name:'Daily Devotion',desc:'Complete a Daily Challenge.'},
+  {id:'void_walker',name:'Void Walker',desc:'Conquer the secret realm.'}
  ];
  const STATS=[['souls','Souls collected'],['enemies','Enemies defeated'],['bosses','Bosses defeated'],['realms','Story realms cleared'],['deaths','Lives lost'],['jumps','Jumps'],['dashes','Shadow dashes'],['playTime','Time played'],['dailies','Dailies completed'],['timeAttacks','Time Attack runs'],['bossRushes','Boss Rush clears']];
  const STORY_STATS=['realms','souls','enemies','bosses','deaths','jumps','dashes','playTime'];
@@ -34,7 +35,8 @@ window.createSuperVProgress=function(s){
   {id:'sea',name:'Sea Glass',flame:'#22a8b0',glow:'#5ff2ee',slash:'#c8fffb',slashGlow:'#3fd2d8',need:'daily_devotion'},
   {id:'blood',name:'Blood Moon',flame:'#c0263f',glow:'#ff5a7a',slash:'#ffc2cc',slashGlow:'#ff4d6d',need:'untouchable'},
   {id:'spectral',name:'Spectral',flame:'#b8c4ff',glow:'#ffffff',slash:'#ffffff',slashGlow:'#c9d2ff',need:'ghost_buster'},
-  {id:'verdant',name:'Verdant',flame:'#2fa860',glow:'#7dffb0',slash:'#d4ffe6',slashGlow:'#3ccf7a',need:'slayer'}
+  {id:'verdant',name:'Verdant',flame:'#2fa860',glow:'#7dffb0',slash:'#d4ffe6',slashGlow:'#3ccf7a',need:'slayer'},
+  {id:'abyss',name:'Abyss',flame:'#1a0630',glow:'#c48bff',slash:'#f0d9ff',slashGlow:'#9d4dff',need:'void_walker'}
  ];
  const stats=Object.assign(Object.fromEntries(STATS.map(([k])=>[k,0])),s.store.get('stats',{}));
  const unlocked=s.store.get('achievements',{});

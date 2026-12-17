@@ -300,6 +300,42 @@ try {
   await click('[data-text-size]'); await sleep(150); await click('[data-text-size]'); await sleep(150); await click('[data-close]'); await sleep(300);
   check(Math.abs(zoom - 1.15) < .01, 'Text size: Large enlarges menus', String(zoom));
 
+  // the game code is split into ordered files that share one scope
+  const split = await js(`({files: [...document.querySelectorAll('script[src^="js/game/"]')].map(s => s.getAttribute('src').slice(8, -3)).join(','), shared: typeof buildLevel === 'function' && typeof settings === 'object' && typeof frame === 'function'})`);
+  check(split.files === 'config,input,physics,entities,levels,ui,panels,loop,main' && split.shared, 'game code loads from js/game/ in order and shares one scope', JSON.stringify(split));
+
+  // assist mode: more hearts, no timer, slower speed; assisted clears do not save records
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="game"]'); await sleep(200); await click('[data-open-assist]'); await sleep(250);
+  await click('[data-assist="hearts"]'); await sleep(120); await click('[data-assist="timer"]'); await sleep(120); await click('[data-assist="speed"]'); await sleep(120);
+  const assistPanel = await js(`({speed: document.querySelector('[data-assist="speed"]').textContent, hearts: document.querySelector('[data-assist="hearts"]').textContent, saved: localStorage.getItem('superV.assist')})`);
+  await click('[data-close]'); await sleep(250);
+  await js(`localStorage.setItem('superV.grade1', '"B"'); localStorage.setItem('superV.realmTime1', '99')`);
+  await startRealm(0); await sleep(1200);
+  const assisted = await js(`({badge: document.querySelector('#hud').classList.contains('assist') && getComputedStyle(document.querySelector('.hud-top>.hud-box'), '::after').content, timer: document.querySelector('#timer').textContent, hearts: maxHealth(), health: player.health, flagged: levelAssisted})`);
+  await js(`nextLevel()`); await sleep(400);
+  const assistedClear = await js(`({grade: localStorage.getItem('superV.grade1'), time: localStorage.getItem('superV.realmTime1'), text: document.querySelector('#resultText').textContent})`);
+  await click('#resultTitleBtn'); await sleep(400);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="game"]'); await sleep(200); await click('[data-open-assist]'); await sleep(250); await click('[data-assist-reset]'); await sleep(150); await click('[data-close]'); await sleep(250);
+  const assistOff = await js(`JSON.parse(localStorage.getItem('superV.assist'))`);
+  check(assistPanel.speed === '85%' && assistPanel.hearts === 'ON' && /"timer":true/.test(assistPanel.saved), 'Assist mode panel toggles speed, hearts and timer and saves them', JSON.stringify(assistPanel));
+  check(assisted.badge === '"ASSIST"' && assisted.timer === '∞' && assisted.hearts === 5 && assisted.health === 5 && assisted.flagged, 'Assist mode: 5 hearts, no time limit, marked ASSIST in the HUD', JSON.stringify(assisted));
+  check(assistedClear.grade === '"B"' && assistedClear.time === '99' && /Assist on/.test(assistedClear.text), 'Assisted clears do not overwrite grades or best times', JSON.stringify(assistedClear));
+  check(assistOff.speed === 1 && !assistOff.hearts && !assistOff.timer, 'Assist mode ALL OFF resets every assist', JSON.stringify(assistOff));
+
+  // tutorial signposts in realm 1 name the button for the device in use
+  await startRealm(0); await sleep(300);
+  const signs = await js(`(async () => {
+    player.x = 3 * 24; player.y = level.floor - player.h; await new Promise(r => setTimeout(r, 900));
+    const near = signAlpha[0], keyLabel = actLabel('jump');
+    lastInput = 'pad'; const padText = SIGNS[0].text(actLabel)[0];
+    lastInput = 'touch'; const touchText = SIGNS[4].text(actLabel)[1];
+    lastInput = 'keys'; return {active: signsActive(), near, keyLabel, padText, touchText};
+  })()`, true);
+  await quit();
+  await startRealm(1); await sleep(300);
+  const signsElsewhere = await js(`signsActive()`); await quit();
+  check(signs.active && signs.near > .5 && signs.keyLabel === 'SPACE' && signs.padText === 'A JUMP' && signs.touchText.includes('A SLASH') && !signsElsewhere, 'Realm 1 tutorial signs appear near the player, follow the input device, and stay out of other realms', JSON.stringify({...signs, signsElsewhere}));
+
   // Flooded Crypt tide hint
   await startRealm(4); await sleep(300);
   const tideHint = await js(`document.querySelector('#hudHint').textContent`); await quit();

@@ -12,7 +12,7 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap, and keep a daily streak going), Boss Rush (the Shadow Knight, then his faster Ascended form), and Time Attack against a ghost of your best run.
 - **A two-phase boss** whose attacks are each signalled before they land.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
-- **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
+- **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm (the secret realm gets its own slower, darker variant with a low drone). It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
 - **Soul Shop:** spend collected souls on extra starting lives.
 - **Records and Wardrobe:** story and mode stats, 16 achievements, and cape and aura colours that achievements unlock.
 - **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
@@ -20,6 +20,8 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **A secret realm** for players who find all five hidden stars.
 - **Plays on anything:** every menu works with a controller (d-pad, A, B) or the arrow keys; Graphics: Auto drops to a Lite mode on slow phones.
 - **Save codes:** copy your progress as text to back it up or move it to another device (Settings → Game).
+- **Assist mode** (Settings → Game): slower game speed (85% or 70%), five hearts, no time limit, harmless tide and invincibility, each on its own. Assisted realms still unlock the next one; their grades, best times and achievements are not recorded.
+- **Tutorial signs** in the first realm explain each move as you reach it, naming the key, controller button or touch button you are using.
 - **Accessibility:** remappable keyboard and controller buttons, high-contrast warnings (every warning also has a shape cue), adjustable text size, adjustable touch buttons (size, transparency, height, position), separate master and music volume, reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
 
 ## Controls
@@ -54,20 +56,32 @@ Progress (unlocked realms, grades, best times, souls and settings) is saved in t
 
 ## Testing
 
-GitHub runs the smoke test automatically on every push (see the Actions tab; the workflow is `.github/workflows/test.yml`). To run it yourself before pushing (needs Node 22+ and Chrome or Edge; set `CHROME_PATH` if the browser is not found):
+GitHub runs the tests automatically on every push (see the Actions tab; the workflow is `.github/workflows/test.yml`). To run it yourself before pushing (needs Node 22+ and Chrome or Edge; set `CHROME_PATH` if the browser is not found):
 
 ```sh
 npm test
 ```
 
-It serves the game locally and plays it in headless Chrome at desktop, phone-landscape and phone-portrait sizes. It checks that every realm starts with no errors, that the HUD doesn't overlap or change size, that the settings panel fits, that key remapping, volume settings, game modes and records work, and that the install files and offline mode work.
+This runs two sets of tests:
+
+- **Unit tests** (`tests/unit.test.mjs`, under a second; `npm run test:unit` runs only these): save codes, Daily seeds and streaks across month, year and leap-day boundaries, records and achievements, the playtest report, tide timing, and checks that every realm map is well formed.
+- **Smoke test** (`tests/smoke.mjs`): it serves the game locally and plays it in headless Chrome at desktop, phone-landscape and phone-portrait sizes. It checks that every realm starts with no errors, that the HUD doesn't overlap or change size, that the settings panel fits, that key remapping, volume settings, game modes and records work, and that the install files and offline mode work.
 
 ## Project layout
 
 ```
 index.html          Page markup and the loading screen
 css/style.css       All styles
-js/game.js          Game loop, physics, enemies, boss, levels, HUD and menus
+js/game/            The game itself, in load order (the files share one scope):
+  config.js         Settings, graphics quality, assist mode and shared helpers
+  input.js          Keyboard, controller and touch controls
+  physics.js        Player movement, damage and game-mode rules
+  entities.js       Enemies, the boss, projectiles and pickups
+  levels.js         Building realms, grades, the Spire escape, the tide, the camera
+  ui.js             HUD, results, pause and sharing
+  panels.js         Every menu panel (settings, assist, controls, records…)
+  loop.js           Fixed-step update, tutorial signs, drawing
+  main.js           Menu buttons and start-up (runs last)
 js/level-data.js    The five realm tile maps (one character per tile)
 js/rendering.js     Canvas drawing for the level, player, enemies, boss and water
 js/audio.js         Sound effects and the synthesized soundtrack
@@ -85,10 +99,11 @@ assets/             Character art (WebP), share image, app icons and GSAP
 favicon.svg         Browser tab icon
 manifest.webmanifest  Install details for phones (name, icons, orientation)
 sw.js               Offline support; bump CACHE when files change
-tests/smoke.mjs     Automated smoke test (npm test)
+tests/unit.test.mjs Fast unit tests (npm run test:unit)
+tests/smoke.mjs     Browser smoke test (npm test runs both)
 ```
 
-To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only), `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
+To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game/levels.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only), `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
 
 ## Credits and licenses
 
@@ -98,6 +113,13 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.7 — 2026-12-17
+- Assist mode (Settings → Game): game speed 85% or 70%, five hearts, no time limit, harmless tide, invincibility. Story mode only; assisted clears still open the next realm but don't record grades, best times or achievements, and the HUD shows an ASSIST badge.
+- Tutorial signposts in the Ruined Dungeon explain double jump, spikes, cracked blocks, stomping, crawlers, runes, dash and the shadow bolt as you reach them. They name the key, controller button or touch button you are using, and can be turned off (Settings → Game).
+- The Void Sanctum has its own music: a tritone lower, slower, with sparse hats, a low drone and a darker bell line.
+- Unit tests for save codes, Daily seeds and streaks (month, year and leap-day boundaries), records, the playtest report, tide timing and realm maps. `npm test` runs them before the browser test.
+- Code: `js/game.js` is split into nine files in `js/game/`.
 
 ### v1.6 — 2026-12-17
 - Daily streak: clear the Daily on days in a row to build a 🔥 streak, shown in Game Modes, on the result screen and in your shared result.

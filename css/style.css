@@ -38,6 +38,8 @@ kbd{font:750 12px ui-monospace,monospace;color:#f5efff;background:#ffffff16;bord
 .hud.active{display:block}.hud-top{display:flex;justify-content:space-between;gap:9px;align-items:flex-start}
 .hud-box{background:#0b0919c9;border:1px solid #bba2ff3a;border-radius:3px;padding:6px 8px;min-width:72px;backdrop-filter:blur(3px)}
 .hud-top>.hud-box:first-child{width:clamp(116px,17vw,220px)}
+.hud-top>.hud-box:first-child{position:relative}
+#hud.assist .hud-top>.hud-box:first-child::after{content:'ASSIST';position:absolute;left:5px;bottom:4px;width:34px;text-align:center;font:700 7px/1.2 system-ui,sans-serif;letter-spacing:.5px;color:#0b0919;background:#7ee0a8;border-radius:2px;padding:1px 0}
 .hud-portrait{width:30px;height:30px;grid-row:1/4;object-fit:cover;object-position:top center;border:1px solid #c4b5fd;border-radius:50%;box-shadow:0 0 11px #a78bfa70}
 .hud-label{font-size:10px;color:#d2c8e2;letter-spacing:.1em;text-transform:uppercase}.hud-value{font-size:clamp(14px,.95vw,18px);font-weight:850;margin-top:3px;font-variant-numeric:tabular-nums;white-space:nowrap}
 .bars{display:grid;gap:5px;margin-top:6px}.bar{height:6px;width:clamp(58px,7vw,112px);background:#ffffff30;border-radius:5px;overflow:hidden}.bar i{display:block;height:100%;background:#ff8fa0;transition:width .15s}.bar.mana i{background:#b89aff}.bar.boss i{background:#ed7092}.form-status{font-size:10px;font-weight:850;letter-spacing:.08em;color:#e3c9ff;margin-top:4px;text-shadow:0 0 8px #b17cff}

@@ -2,7 +2,7 @@
 // Network first, so players always get the newest version when online;
 // the cached copy is used only when the network fails.
 // Change CACHE when you add or rename files below, so old copies are cleared.
-const CACHE = 'super-v-v1.6.0';
+const CACHE = 'super-v-v1.7.0';
 const FILES = [
   './',
   'index.html',
@@ -19,7 +19,15 @@ const FILES = [
   'js/save.js',
   'js/playtest.js',
   'js/ending.js',
-  'js/game.js',
+  'js/game/config.js',
+  'js/game/input.js',
+  'js/game/physics.js',
+  'js/game/entities.js',
+  'js/game/levels.js',
+  'js/game/ui.js',
+  'js/game/panels.js',
+  'js/game/loop.js',
+  'js/game/main.js',
   'assets/gsap.min.js',
   'assets/super-v.webp',
   'assets/super-v-classic.webp',

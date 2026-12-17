@@ -21,7 +21,7 @@ window.createSuperVAudio=function(s){
  // pitch > 1 raises the sound (used for coin and stomp chains)
  function sfx(name,pitch=1){const a=SOUNDS[name];if(a)tone(a[0]*pitch,a[1],a[2],a[3],a[4]*pitch)}
  // Music: an original slowed-phonk loop (distorted 808, clap, hats, pitched cowbell with reverb), sequenced ahead of time for tight timing.
- const PHONK={bpm:100,root:369.99,bass:92.5,realmKeys:[0,-2,-5,2,-3],
+ const PHONK={bpm:100,root:369.99,bass:92.5,realmKeys:[0,-2,-5,2,-3,-6],voidTempo:.84,
   bassBars:[0,0,-4,-2],
   bass808:[[0,3,7,10],[0,3,7,10],[0,3,7,10],[0,3,7,10,12,14]],
   bell:[[0,0],[3,0],[6,1],[8,0],[10,3],[12,1],[14,0],[16,7],[19,5],[22,3],[24,1],[26,3],[28,0],[30,-2],
@@ -40,15 +40,20 @@ window.createSuperVAudio=function(s){
  function playCowbell(freq,t){const g=audioCtx.createGain(),f=audioCtx.createBiquadFilter();f.type='bandpass';f.frequency.value=freq*2.1;f.Q.value=2.5;g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.55,t+.004);g.gain.exponentialRampToValueAtTime(.001,t+.3);
   [1,1.48].forEach(r=>{const o=audioCtx.createOscillator();o.type='square';o.frequency.value=freq*r;o.connect(f);o.start(t);o.stop(t+.32)});f.connect(g);g.connect(musicBus);g.connect(musicVerb)}
  function enraged(){return !!(s.boss&&s.boss.phase===2)}
- function musicStepTime(){const fast=enraged()?1.14:1,hard=s.level.hard?1.04:1;return 60/(PHONK.bpm*fast*hard)/4}
+ // Void Sanctum variant: a tritone lower, slower, sparser hats, a low drone and a darker bell line
+ function isVoid(){return !!(s.level&&s.level.theme==='void')}
+ function playDrone(freq,t,len){const o=audioCtx.createOscillator(),o2=audioCtx.createOscillator(),f=audioCtx.createBiquadFilter(),g=audioCtx.createGain();o.type='sawtooth';o2.type='sawtooth';o.frequency.value=freq;o2.frequency.value=freq*1.006;f.type='lowpass';f.frequency.setValueAtTime(180,t);f.frequency.linearRampToValueAtTime(420,t+len*.5);f.frequency.linearRampToValueAtTime(160,t+len);g.gain.setValueAtTime(.0001,t);g.gain.exponentialRampToValueAtTime(.16,t+len*.3);g.gain.exponentialRampToValueAtTime(.001,t+len);o.connect(f);o2.connect(f);f.connect(g);g.connect(musicBus);g.connect(musicVerb);o.start(t);o2.start(t);o.stop(t+len+.02);o2.stop(t+len+.02)}
+ const VOID_BELL={7:6,8:6,5:5,3:3,1:1,0:0,'-2':-1}
+ function musicStepTime(){const fast=enraged()?1.14:1,hard=s.level.hard?1.04:1;return 60/(PHONK.bpm*fast*hard*(isVoid()?PHONK.voidTempo:1))/4}
  function playMusicStep(step,t){
-  const key=Math.pow(2,(PHONK.realmKeys[s.levelIndex]||0)/12),bar=Math.floor(step/16)%4,beat=step%16,loopStep=step%64,dur=musicStepTime();
+  const dark=isVoid(),key=Math.pow(2,(dark?PHONK.realmKeys[5]:PHONK.realmKeys[s.levelIndex]||0)/12),bar=Math.floor(step/16)%4,beat=step%16,loopStep=step%64,dur=musicStepTime();
   if(PHONK.bass808[bar].includes(beat))play808(PHONK.bass*key*Math.pow(2,PHONK.bassBars[bar]/12),t,dur*(beat===14?2:3.2));
   if(beat===4||beat===12)playNoise(t,.16,'bandpass',1700,.75,.35);
-  if(beat%2===0)playNoise(t,.035,'highpass',7500,.22);
+  if(dark&&beat===0)playDrone(PHONK.bass*key*Math.pow(2,PHONK.bassBars[bar]/12)/2,t,dur*16);
+  if(beat%(dark?4:2)===0)playNoise(t,.035,'highpass',7500,.22);
   if(bar===3&&beat>=12){playNoise(t,.03,'highpass',8000,.16);playNoise(t+dur/2,.03,'highpass',8000,.14)}
   if(enraged()&&beat%2===1)playNoise(t,.03,'highpass',7800,.12);
-  const note=PHONK.bell.find(n=>n[0]===loopStep);if(note)playCowbell(PHONK.root*key*Math.pow(2,note[1]/12),t)}
+  const note=PHONK.bell.find(n=>n[0]===loopStep);if(note)playCowbell(PHONK.root*key*(dark?.5:1)*Math.pow(2,(dark?(VOID_BELL[note[1]]??note[1]):note[1])/12),t)}
  function startMusic(){if(!audioCtx||musicTimer)return;setupMusicGraph();musicTimer=setInterval(()=>{
   if(!s.settings.music||!s.settings.sound){musicNext=0;return}
   const now=audioCtx.currentTime,duck=s.view!=='playing';if(duck!==musicDucked){musicDucked=duck;musicDuck.gain.setTargetAtTime(duck?.5:1,now,.25)}if(!musicNext||musicNext<now-.2)musicNext=now+.06;

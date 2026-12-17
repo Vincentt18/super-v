@@ -1,4 +1,4 @@
-# Runs the smoke test (npm test) in headless Chrome on every push and pull request.
+# Runs the unit tests and the smoke test (npm test) in headless Chrome on every push and pull request.
 # A red cross on a commit in GitHub means something broke: open the run to see which check failed.
 name: Smoke test
 
@@ -22,7 +22,7 @@ jobs:
         id: chrome
         uses: browser-actions/setup-chrome@v1
 
-      - name: Run smoke test
+      - name: Run unit and smoke tests
         run: npm test
         env:
           CHROME_PATH: ${{ steps.chrome.outputs.chrome-path }}

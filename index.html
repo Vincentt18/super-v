@@ -79,6 +79,15 @@ window.addEventListener('load',function(){clearInterval(creep);clearInterval(tal
 <script src="js/save.js"></script>
 <script src="js/playtest.js"></script>
 <script src="js/ending.js"></script>
-<script src="js/game.js"></script>
+<!-- the game itself: these share one scope and must stay in this order -->
+<script src="js/game/config.js"></script>
+<script src="js/game/input.js"></script>
+<script src="js/game/physics.js"></script>
+<script src="js/game/entities.js"></script>
+<script src="js/game/levels.js"></script>
+<script src="js/game/ui.js"></script>
+<script src="js/game/panels.js"></script>
+<script src="js/game/loop.js"></script>
+<script src="js/game/main.js"></script>
 </body>
 </html>

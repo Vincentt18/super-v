@@ -85,7 +85,7 @@ function nextLevel(){
  const scoreSouls=Math.floor(Math.max(0,scoreValue-checkpointScore)/1000);souls+=scoreSouls;
  // medals: earned in any unassisted story clear, normal or hard; each new one pays souls once
  const medalKey='medals'+(levelIndex+1),medals=safeStore.get(medalKey,{}),newMedals=[];
- if(!levelAssisted){const got={untouched:levelDamage===0,souls:levelCoinCount>=level.coinTotal,par:levelElapsed<=level.par};for(const m of MEDALS)if(got[m.id]&&!medals[m.id]){medals[m.id]=true;newMedals.push(m.name);souls+=MEDAL_SOULS}if(newMedals.length)safeStore.set(medalKey,medals)}
+ if(!levelAssisted){const got={untouched:levelDamage===0,souls:levelCoinCount>=level.coinTotal,par:levelElapsed<=level.par};for(const m of MEDALS)if(got[m.id]&&!medals[m.id]){medals[m.id]=true;newMedals.push(m.name);souls+=MEDAL_SOULS}if(newMedals.length){safeStore.set(medalKey,medals);if(medalCount()>=MEDAL_TOTAL)progress.unlock('medal_master')}}
  const medalNote=newMedals.length?` · New medal${newMedals.length>1?'s':''}: ${newMedals.join(', ')} (+${newMedals.length*MEDAL_SOULS} souls)`:'';
  const resultNote=medalNote+(scoreSouls?` · +${scoreSouls} soul${scoreSouls>1?'s':''} from score`:'')+(levelAssisted?' · Assist on: records not saved.':'');
  saveRunProgress();

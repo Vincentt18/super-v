@@ -14,11 +14,14 @@ settings.contrast=safeStore.get('contrast',false);settings.signs=safeStore.get('
 // Soul Shop upgrades: bought with souls, kept forever, story mode only (so Daily times stay comparable)
 const UPGRADES=[{id:'mana',name:'DEEP WELL',desc:'+10 max mana',costs:[20,40]},{id:'dash',name:'QUICK SHADOW',desc:'Dash recharges 0.1 s faster',costs:[25,50]},{id:'heart',name:'IRON HEART',desc:'+1 heart',costs:[60]}];
 const upgrades=Object.assign({mana:0,dash:0,heart:0},safeStore.get('upgrades',{}));
-function upgradeLevel(k){return mode.type==='story'?upgrades[k]||0:0}
+settings.useUpgrades=safeStore.get('useUpgrades',true);
+function upgradeLevel(k){return mode.type==='story'&&settings.useUpgrades?upgrades[k]||0:0}
 function manaMax(){return C.MANA_MAX+10*upgradeLevel('mana')}
 function dashCooldown(){return C.DASH_CD-.1*upgradeLevel('dash')}
 // Realm medals: three per realm, each pays MEDAL_SOULS once
-const MEDALS=[{id:'untouched',name:'NO HIT',desc:'Clear without losing a heart'},{id:'souls',name:'ALL SOULS',desc:'Collect every soul in the realm'},{id:'par',name:'PAR',desc:'Beat the par time'}],MEDAL_SOULS=5;
+// medals earned across all six realms (five story realms and the secret one)
+function medalCount(){let n=0;for(let i=1;i<=6;i++)n+=Object.values(safeStore.get('medals'+i,{})).filter(Boolean).length;return n}
+const MEDAL_TOTAL=18,MEDALS=[{id:'untouched',name:'NO HIT',desc:'Clear without losing a heart'},{id:'souls',name:'ALL SOULS',desc:'Collect every soul in the realm'},{id:'par',name:'PAR',desc:'Beat the par time'}],MEDAL_SOULS=5;
 const HUD_DEFAULTS={size:'normal',opacity:'solid',lives:true,time:true,run:'hard',dash:true,dashText:true,height:true};
 const HUD_CHOICES={size:[['small','SMALL'],['normal','NORMAL'],['large','LARGE']],opacity:[['solid','SOLID'],['faded','FADED'],['clear','SEE-THROUGH']],run:[['hard','HARD MODE'],['always','ALWAYS'],['off','OFF']]};
 settings.hud=Object.assign({},HUD_DEFAULTS,safeStore.get('compact',false)?{time:false,run:'off',dashText:false}:{},safeStore.get('hud',{}));

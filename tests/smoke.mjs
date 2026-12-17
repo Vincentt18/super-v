@@ -228,7 +228,7 @@ try {
   await click('#recordsBtn'); await sleep(300);
   const rec = await js(`({ach: document.querySelectorAll('#panelContent .achievement').length, stats: document.querySelectorAll('#panelContent .stat').length, jumps: document.querySelector('#panelContent').textContent})`);
   await click('[data-close]'); await sleep(300);
-  check(rec.ach === 16 && rec.stats >= 6, 'Records shows stats and 16 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
+  check(rec.ach === 17 && rec.stats >= 6, 'Records shows stats and 17 achievements', JSON.stringify({ach: rec.ach, stats: rec.stats}));
 
   // wardrobe, controller and touch settings, modes intro
   await click('#recordsBtn'); await sleep(300);
@@ -236,7 +236,7 @@ try {
   await click('[data-open-wardrobe]'); await sleep(300);
   const looks = await js(`({all: document.querySelectorAll('[data-look]').length, worn: document.querySelectorAll('.look.on').length})`);
   await click('[data-close]'); await sleep(300);
-  check(modeStats && looks.all === 12 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
+  check(modeStats && looks.all === 13 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
   await click('#settingsBtn'); await sleep(300); await click('[data-tab="controls"]'); await sleep(200); await click('[data-open-gamepad]'); await sleep(300);
   const pad = await js(`[...document.querySelectorAll('[data-padbind]')].map(b => b.textContent).join(',')`);
   await click('[data-open-settings]'); await sleep(200); await click('[data-open-touch]'); await sleep(300);

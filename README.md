@@ -15,8 +15,8 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
 - **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm (the secret realm gets its own slower, darker variant with a low drone). It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
 - **Soul Shop** (Level Select or Settings): spend souls on extra starting lives and permanent story upgrades: Deep Well (+10 max mana, two levels), Quick Shadow (dash recharges 0.1 s faster, two levels) and Iron Heart (+1 heart). You collect souls in realms, each cleared realm turns its score into more (one per 1,000 points), and medals pay souls too.
-- **Realm medals:** three per realm (no hit, all souls, par time), shown in Level Select. Each pays 5 souls the first time.
-- **Records and Wardrobe:** story and mode stats, 16 achievements, and cape and aura colours that achievements unlock.
+- **Realm medals:** three per realm (no hit, all souls, par time), shown in Level Select. Each pays 5 souls the first time. The title screen shows your medal count, and all 18 earn the Medal Master achievement and the Starlight cape.
+- **Records and Wardrobe:** story and mode stats, 17 achievements, and cape and aura colours that achievements unlock.
 - **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
 - **Hard mode** unlocks after you clear every realm: each realm is remixed with extra enemies, spikes and blades, and the Shadow Knight learns a new quake attack.
 - **A secret realm** for players who find all five hidden stars.
@@ -120,6 +120,9 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Soul Shop upgrades, kept forever and used in story mode only (Daily, Boss Rush and Time Attack stay even): Deep Well +10 max mana (20, then 40 souls), Quick Shadow dash recharge 0.1 s faster (25, then 50) and Iron Heart +1 heart (60).
 - Realm medals: No hit, All souls and Par time for every realm, including the secret one. Earned in any unassisted story clear (normal or hard), shown in Level Select and on the result screen, and each pays 5 souls once. Par times are in `js/level-data.js` (`par`, in seconds).
 - The Soul Shop is now also in Level Select.
+- Upgrades can be switched off (Settings → Game → Soul Shop upgrades) for the original difficulty; purchases are kept.
+- The title screen shows your medal count (out of 18).
+- New achievement, Medal Master: earn all 18 medals. It unlocks the Starlight cape.
 
 ### v1.8.0 — 2026-12-17
 - Longer realms: the Dungeon, Forest, Castle and Crypt are now 100 tiles wide (from 60). The new second halves combine each realm's mechanic with others: blades guarding souls, fog over moving platforms, a blade-guarded ledge above a crumbling floor, dry ledges over gaps while the Drowned rise. The Veil Spire has ten new rows of climbing with a headwind, an archer and a blade. The time limit is now 200 seconds.

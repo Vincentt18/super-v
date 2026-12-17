@@ -17,7 +17,8 @@ window.createSuperVProgress=function(s){
   {id:'gauntlet',name:'Gauntlet',desc:'Finish Boss Rush.'},
   {id:'ghost_buster',name:'Ghost Buster',desc:'Beat your own Time Attack ghost.'},
   {id:'daily_devotion',name:'Daily Devotion',desc:'Complete a Daily Challenge.'},
-  {id:'void_walker',name:'Void Walker',desc:'Conquer the secret realm.'}
+  {id:'void_walker',name:'Void Walker',desc:'Conquer the secret realm.'},
+  {id:'medal_master',name:'Medal Master',desc:'Earn all 18 realm medals.'}
  ];
  const STATS=[['souls','Souls collected'],['enemies','Enemies defeated'],['bosses','Bosses defeated'],['realms','Story realms cleared'],['deaths','Lives lost'],['jumps','Jumps'],['dashes','Shadow dashes'],['playTime','Time played'],['dailies','Dailies completed'],['timeAttacks','Time Attack runs'],['bossRushes','Boss Rush clears']];
  const STORY_STATS=['realms','souls','enemies','bosses','deaths','jumps','dashes','playTime'];
@@ -27,7 +28,8 @@ window.createSuperVProgress=function(s){
   {id:'crimson',name:'Crimson',cape:'#5c1428',trim:'#b0344f',need:'knightfall'},
   {id:'tide',name:'Deep Tide',cape:'#124049',trim:'#2c8d94',need:'tidewalker'},
   {id:'frost',name:'Frost',cape:'#2c3f5c',trim:'#9dbde6',need:'gauntlet'},
-  {id:'royal',name:'Royal Gold',cape:'#4a3510',trim:'#e0b440',need:'legend'}
+  {id:'royal',name:'Royal Gold',cape:'#4a3510',trim:'#e0b440',need:'legend'},
+  {id:'starlight',name:'Starlight',cape:'#1d1b4a',trim:'#f4ce69',need:'medal_master'}
  ];
  const AURAS=[
   {id:'violet',name:'Violet',flame:'#8b35d8',glow:'#bd63ff',slash:'#e3c9ff',slashGlow:'#a78bfa'},

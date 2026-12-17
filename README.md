@@ -15,8 +15,11 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 - **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm. It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
 - **Soul Shop:** spend collected souls on extra starting lives.
 - **Records and Wardrobe:** story and mode stats, 15 achievements, and cape and aura colours that achievements unlock.
+- **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
 - **Hard mode** unlocks after you clear every realm.
-- **Accessibility:** remappable keyboard and controller buttons, adjustable touch buttons (size, transparency, height, position), separate master and music volume, reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
+- **Plays on anything:** every menu works with a controller (d-pad, A, B) or the arrow keys; Graphics: Auto drops to a Lite mode on slow phones.
+- **Save codes:** copy your progress as text to back it up or move it to another device (Settings → Game).
+- **Accessibility:** remappable keyboard and controller buttons, high-contrast warnings (every warning also has a shape cue), adjustable touch buttons (size, transparency, height, position), separate master and music volume, reduced-motion setting, a customizable HUD (size, transparency and which boxes show), a left-handed touch layout, screen-reader announcements for key events, and auto-pause when the tab is hidden.
 
 ## Controls
 
@@ -68,6 +71,13 @@ js/audio.js         Sound effects and the synthesized soundtrack
 js/shell.js         Loading screen, landscape on phones, install button
 js/progress.js      Lifetime stats and achievements
 js/modes.js         Daily Challenge, Boss Rush and Time Attack (ghost) records
+js/menu-nav.js      Controller and arrow-key navigation for every menu
+js/save.js          Save codes (export and import progress)
+js/playtest.js      On-device playtest log and report
+js/ending.js        Ending scene and credits
+tools/package.mjs   Builds dist/super-v-web.zip for itch.io (npm run package)
+ITCH.md             Store page text and upload settings
+PLAYTEST.md         How to run a playtest session
 assets/             Character art (WebP), share image, app icons and GSAP
 favicon.svg         Browser tab icon
 manifest.webmanifest  Install details for phones (name, icons, orientation)
@@ -85,6 +95,20 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.5 — 2026-12-17
+- Game feel: landing dust (bigger on hard landings, with a thud), running dust, a stronger hit-pause and spark when a slash connects, rising pitch on stomp chains and soul pickups, a red flash when hurt, and a white flash with slow motion on the final blow to a boss.
+- Fixed: the stomp combo never reset, so the stomp score bonus kept growing for the whole run. It now resets when you land.
+- Every menu works with a controller (d-pad or stick to move, A to select, B to go back, Start to resume) and with the arrow keys, Enter and Esc.
+- Save codes: Settings → Game → Save data copies all progress as text; paste it on another device to load it.
+- Settings is split into tabs: Audio, Controls, Display, Game.
+- High-contrast warnings option; the tide warning now also shows ⚠ markers and a dashed waterline, and enemy shots are diamonds while your bolts are round, so warnings never depend on colour alone.
+- Graphics setting (Auto, High, Lite). Auto switches to Lite if the game runs under about 50 fps.
+- Ending: a dawn scene, a short epilogue, credits and your final tally after the Flooded Crypt.
+- The pause and result screens show an animated pixel-art Super V, the same sprite as in game.
+- Playtest report (Settings → Game): where hearts are lost in each realm, with a copyable summary. See PLAYTEST.md.
+- `npm run package` builds an upload zip for itch.io; ITCH.md has the store page text.
+- Fixed: the Install button disappeared if the browser refused to show the install prompt.
 
 ### v1.4 — 2026-12-16
 - Daily Challenge: a Share result button copies your time and the game link (on phones it opens the share sheet).

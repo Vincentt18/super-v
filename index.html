@@ -155,6 +155,22 @@ kbd{font:750 12px ui-monospace,monospace;color:#f5efff;background:#ffffff16;bord
 #portraitTouch{padding-left:calc(16px + var(--touch-inset,0px)/2)!important;padding-right:calc(16px + var(--touch-inset,0px)/2)!important}
 .mode-intro{border:1px solid #a78bfa66;background:#a78bfa14;border-radius:7px;padding:10px 14px;margin:0 0 6px}.mode-intro ul{margin:6px 0 10px;padding-left:18px;font-size:13px;line-height:1.5;color:#e0dbea}.mode-intro .btn{padding:8px 14px}
 .look-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(130px,1fr));gap:7px}.look{display:flex;gap:9px;align-items:center;padding:8px 10px!important;font-size:13px!important}.look i{flex:none;width:20px;height:20px;border-radius:50%;border:2px solid #ffffff55}.look.on{border-color:#c4b5fd;background:#a78bfa26}.look small{font-size:10px!important;margin-top:2px!important;opacity:.8}
+.tabs{display:grid;grid-template-columns:repeat(4,1fr);gap:4px;margin:2px 0 8px;padding:3px;border-radius:7px;background:#ffffff0d}.tab{border:0;border-radius:5px;padding:8px 4px;background:transparent;color:#cfc6e0;font-weight:850;font-size:12px;letter-spacing:.08em;cursor:pointer}.tab.on{background:#a78bfa;color:#120c1f}
+.save-code{width:100%;box-sizing:border-box;background:#0b0912;color:#e9ddff;border:1px solid #ffffff2a;border-radius:6px;padding:8px;font:12px/1.35 ui-monospace,Consolas,monospace;resize:vertical;word-break:break-all}.save-msg{min-height:1.2em;margin:6px 0 8px!important}.save-msg.bad{color:#ff9fb0}
+.pt-row{margin:0 0 8px}.pt-head{display:flex;justify-content:space-between;gap:8px;align-items:baseline;font-size:13px}.pt-head small{color:#b6abc9;font-size:11px}.pt-strip{display:block;width:100%;height:26px;border-radius:4px;margin-top:3px;image-rendering:pixelated}
+.pixel-portrait{image-rendering:pixelated;object-fit:fill}
+body.nav-visible :focus{outline:3px solid #ffe68c!important;outline-offset:2px}.btn:focus-visible,.tab:focus-visible,.toggle:focus-visible{outline:3px solid #ffe68c;outline-offset:2px}
+.ending{position:absolute;inset:0;z-index:30;background:#05040a;display:grid;place-items:center;overflow:hidden;animation:endIn 1.2s ease}.ending.leaving{opacity:0;transition:opacity .5s}
+.ending-scene{position:absolute;inset:0;width:100%;height:100%;object-fit:cover;image-rendering:pixelated}
+.ending-text{position:absolute;left:50%;bottom:12%;transform:translateX(-50%);width:min(90%,640px);text-align:center;color:#fff;font-size:clamp(15px,2.6vw,22px);font-weight:750;letter-spacing:.02em;text-shadow:0 2px 12px #000;opacity:0}.ending-text.show{animation:endLine 2.6s ease forwards}
+.ending-roll{position:absolute;inset:0;background:linear-gradient(#05040acc,#05040a99 40%,#05040acc);opacity:0;pointer-events:none;overflow:hidden}.ending-roll.rolling{opacity:1;transition:opacity 1s}.ending-roll.rolling .ending-credits{animation:endRoll 16s linear forwards}.ending-roll.instant .ending-credits{animation-duration:.4s}
+.ending-credits{position:absolute;left:0;right:0;top:100%;text-align:center}.credit{margin:0 0 34px}.credit small{display:block;font-size:11px;letter-spacing:.24em;text-transform:uppercase;color:#c4b5fd;margin-bottom:6px}.credit strong{font-size:clamp(17px,3vw,26px);color:#fff}
+.ending-final{position:relative;z-index:2;text-align:center;background:#0d0a17e8;border:1px solid #a78bfa66;border-radius:10px;padding:18px 26px;max-width:min(92%,520px);animation:endIn .8s ease}
+.ending-stats{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin:8px 0 12px}.ending-stats div{background:#ffffff0a;border:1px solid #ffffff1c;border-radius:6px;padding:8px}.ending-stats b{display:block;font-size:18px;color:#ffe68c}.ending-stats span{font-size:11px;color:#c9bfdc}
+.ending-skip{position:absolute;right:12px;bottom:12px;z-index:3;padding:8px 14px!important;font-size:13px!important;background:#0d0a17cc!important}
+@keyframes endIn{from{opacity:0}to{opacity:1}}@keyframes endLine{0%{opacity:0;transform:translate(-50%,8px)}15%,80%{opacity:1;transform:translate(-50%,0)}100%{opacity:0}}@keyframes endRoll{from{transform:translateY(0)}to{transform:translateY(calc(-100% - 100vh))}}
+@media (max-height:600px){.ending-stats{grid-template-columns:repeat(3,1fr);gap:5px}.ending-stats b{font-size:15px}.ending-final{padding:10px 16px}.ending-final .result-title{font-size:26px}}
+body.gfx-lite .touch-btn,body.gfx-lite .hud-box,body.gfx-lite .hud-actions button{backdrop-filter:none!important;box-shadow:none!important}body.gfx-lite .hud-hint,body.gfx-lite .toast{box-shadow:none}
 </style>
 </head>
 <body>
@@ -193,8 +209,8 @@ window.addEventListener('load',function(){clearInterval(creep);clearInterval(tal
     <div class="keyline" id="keyline"><kbd>A / D</kbd><kbd>SPACE</kbd> MOVE & JUMP <span style="margin-left:7px"><kbd>J</kbd> <kbd>K</kbd> <kbd>L</kbd> ARTS</span></div><div class="screen-footer"><span>PERSONAL BEST</span><strong id="bestScore">000000</strong></div>
    </div><div class="hero"><img src="assets/super-v-classic.webp" alt="Super V, shadow-wielding fighter"></div><button class="install-btn" id="installBtn" hidden>⤓ INSTALL · PLAY OFFLINE</button><div class="brand-mark">SHADOWBOUND · VOL. 01</div></div></div>
    <div class="screen hidden" id="panelScreen" aria-modal="true" role="dialog"><div class="panel" id="panelContent"></div></div>
-   <div class="screen hidden" id="pauseScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center">The veil holds its breath</div><h2 class="result-title">PAUSED</h2><img class="result-art" src="assets/super-v.webp" alt=""><p class="sub">Take a moment. The shadows will wait.</p><div class="actions" style="margin:auto"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="pauseSettingsBtn">SETTINGS</button><button class="btn" id="quitBtn">EXIT</button></div></div></div>
-   <div class="screen hidden" id="resultScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center" id="resultEyebrow">The veil remembers</div><h2 class="result-title" id="resultTitle">VICTORY</h2><img class="result-art" src="assets/super-v.webp" alt=""><div class="grade-report" id="resultReport" hidden><strong class="grade-letter" id="gradeLetter">B</strong><div class="grade-stats"><div><span class="grade-star" id="gradeStar">☆</span> SECRET STAR</div><div class="grade-meter"><i id="gradeCoinFill"></i></div><small id="gradeCoinLabel">0 / 0 souls</small></div></div><p class="sub" id="resultText">A new path opens.</p><div class="actions" style="margin:auto;max-width:380px"><button class="btn primary" id="resultNext">CONTINUE</button><button class="btn" id="resultTitleBtn">EXIT</button><button class="btn" id="resultShare" hidden style="grid-column:1/-1">SHARE RESULT</button></div></div></div>
+   <div class="screen hidden" id="pauseScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center">The veil holds its breath</div><h2 class="result-title">PAUSED</h2><canvas class="result-art pixel-portrait" width="84" height="84" aria-hidden="true"></canvas><p class="sub">Take a moment. The shadows will wait.</p><div class="actions" style="margin:auto"><button class="btn primary" id="resumeBtn">RESUME</button><button class="btn" id="pauseSettingsBtn">SETTINGS</button><button class="btn" id="quitBtn">EXIT</button></div></div></div>
+   <div class="screen hidden" id="resultScreen" aria-modal="true" role="dialog"><div class="panel overlay-result"><div class="eyebrow" style="justify-content:center" id="resultEyebrow">The veil remembers</div><h2 class="result-title" id="resultTitle">VICTORY</h2><canvas class="result-art pixel-portrait" width="84" height="84" aria-hidden="true"></canvas><div class="grade-report" id="resultReport" hidden><strong class="grade-letter" id="gradeLetter">B</strong><div class="grade-stats"><div><span class="grade-star" id="gradeStar">☆</span> SECRET STAR</div><div class="grade-meter"><i id="gradeCoinFill"></i></div><small id="gradeCoinLabel">0 / 0 souls</small></div></div><p class="sub" id="resultText">A new path opens.</p><div class="actions" style="margin:auto;max-width:380px"><button class="btn primary" id="resultNext">CONTINUE</button><button class="btn" id="resultTitleBtn">EXIT</button><button class="btn" id="resultShare" hidden style="grid-column:1/-1">SHARE RESULT</button></div></div></div>
    <div class="toast" id="toast" aria-hidden="true"></div><button class="fullscreen" id="fullscreenBtn" aria-label="Toggle fullscreen">⛶</button>
     <div id="announcer" class="sr-only" aria-live="polite" aria-atomic="true"></div>
    <div class="touch-panel" id="landscapeTouch" aria-label="Touch controls"></div>
@@ -209,6 +225,10 @@ window.addEventListener('load',function(){clearInterval(creep);clearInterval(tal
 <script src="js/shell.js"></script>
 <script src="js/progress.js"></script>
 <script src="js/modes.js"></script>
+<script src="js/menu-nav.js"></script>
+<script src="js/save.js"></script>
+<script src="js/playtest.js"></script>
+<script src="js/ending.js"></script>
 <script>
 (()=>{'use strict';
 // Config
@@ -219,7 +239,7 @@ const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsapOK=window.gsap&&!reduced;
 const safeStore={get(k,d){try{const v=localStorage.getItem('superV.'+k);return v===null?d:JSON.parse(v)}catch(e){return d}},set(k,v){try{localStorage.setItem('superV.'+k,JSON.stringify(v))}catch(e){toast('Progress could not be saved on this browser.')}}};
 const settings={sound:safeStore.get('sound',true),music:safeStore.get('music',true),left:safeStore.get('left',false),reduce:reduced||safeStore.get('reduce',false),hard:safeStore.get('hard',false)};
-settings.musicVolume=safeStore.get('musicVolume','high');settings.masterVolume=safeStore.get('masterVolume','high');
+settings.contrast=safeStore.get('contrast',false);settings.gfx=safeStore.get('gfx','auto');settings.musicVolume=safeStore.get('musicVolume','high');settings.masterVolume=safeStore.get('masterVolume','high');
 const HUD_DEFAULTS={size:'normal',opacity:'solid',lives:true,time:true,run:'hard',dash:true,dashText:true,height:true};
 const HUD_CHOICES={size:[['small','SMALL'],['normal','NORMAL'],['large','LARGE']],opacity:[['solid','SOLID'],['faded','FADED'],['clear','SEE-THROUGH']],run:[['hard','HARD MODE'],['always','ALWAYS'],['off','OFF']]};
 settings.hud=Object.assign({},HUD_DEFAULTS,safeStore.get('compact',false)?{time:false,run:'off',dashText:false}:{},safeStore.get('hud',{}));
@@ -237,6 +257,13 @@ function applyHUD(){const h=settings.hud,b=document.body;
 
 document.documentElement.classList.toggle('reduce-motion',settings.reduce);
 let view='title',last=0,acc=0,frames=0,fps=60,fpsClock=0,debug=false,shake=0,slow=1,uiScore=0,toastClock=0,hitStop=0,runePulse=0;
+let flash=0,flashColor='#fff',coinChain=0,lastCoinFrame=-99,dustClock=0,portraitFrame=0,resultWin=false,settingsTab='audio';
+// Graphics: Auto switches to Lite (no glow, fewer particles, 1x resolution) if the game can't hold about 50 fps while playing
+const GFX_LABEL={auto:'AUTO',high:'HIGH',lite:'LITE'};let liteActive=false,perfTime=0,perfFrames=0,slowWindows=0;
+function setLite(on){if(on===liteActive)return;liteActive=on;if(on)Object.defineProperty(ctx,'shadowBlur',{configurable:true,get(){return 0},set(){}});else delete ctx.shadowBlur;C.PARTICLE_CAP=on?70:180;document.body.classList.toggle('gfx-lite',on);resize()}
+function applyGfx(){setLite(settings.gfx==='lite');slowWindows=0;perfTime=0;perfFrames=0}
+// checks every 2 seconds of play; two slow checks in a row (under ~50 fps) switch to Lite
+function watchPerf(delta){if(settings.gfx!=='auto'||liteActive||view!=='playing')return;perfTime+=delta;perfFrames++;if(perfTime<2)return;const fpsNow=perfFrames/perfTime;perfTime=0;perfFrames=0;slowWindows=fpsNow<50?slowWindows+1:0;if(slowWindows>=2){setLite(true);toast('Lite graphics on for smoother play · Settings → Display')}}
 const keys=new Set(),pressed=new Set(),gamepadPressed=new Set(),gamepadHeld=new Set(),particles=[],projectiles=[],afterimages=[];
 // Assets
 const heroArt=new Image();heroArt.src='assets/super-v.webp';
@@ -271,10 +298,10 @@ function loadPad(){const saved=safeStore.get('pad',{})||{},m={};for(const a of P
 function rebindPad(action,idx){const old=padMap[action][0];
  for(const a of PAD_ACTIONS){if(a===action)continue;const i=padMap[a].indexOf(idx);if(i<0)continue;if(i===0&&!padMap[a].includes(old))padMap[a][0]=old;else padMap[a].splice(i,1);if(!padMap[a].length)padMap[a]=[old]}
  padMap[action]=[idx,...padMap[action].slice(1).filter(k=>k!==idx)];safeStore.set('pad',padMap)}
-function pollGamepad(){const g=navigator.getGamepads&&navigator.getGamepads()[0],next=new Set();if(g){const now=g.buttons.map(b=>!!(b&&b.pressed));
+function pollGamepad(){const g=navigator.getGamepads&&navigator.getGamepads()[0],next=new Set();if(!padRebind&&menuNav.pollPad(g,1/60)){gamepadHeld.clear();if(g)for(const a of PAD_ACTIONS)if(padMap[a].some(i=>g.buttons[i]&&g.buttons[i].pressed))gamepadHeld.add(a);gamepadPressed.clear();return}if(g){const now=g.buttons.map(b=>!!(b&&b.pressed));
  if(padRebind){const idx=now.findIndex((p,i)=>p&&!padPrev[i]&&i!==14&&i!==15);padPrev=now;if(idx>=0){const a=padRebind;padRebind=null;rebindPad(a,idx);gamepadPressed.clear();panel('gamepad')}return}
  padPrev=now;for(const a of PAD_ACTIONS)if(padMap[a].some(i=>now[i]))next.add(a)}for(const action of next)if(!gamepadHeld.has(action))gamepadPressed.add(action);gamepadHeld.clear();for(const action of next)gamepadHeld.add(action);if(gamepadPressed.has('pause')){if(view==='playing')pauseGame();else if(view==='paused')resumeGame();gamepadPressed.clear()}else if(view!=='playing')gamepadPressed.clear()}
-addEventListener('keydown',e=>{if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!keys.has(e.code)&&tapKeys.has(e.code))pressed.add(e.code);keys.add(e.code);if(e.code==='F3')debug=!debug;if(actionMap.pause.includes(e.code)){if(view==='playing')pauseGame();else if(view==='paused')resumeGame()}},{passive:false});
+addEventListener('keydown',e=>{if(e.target&&e.target.tagName==='TEXTAREA')return;if(['Space','ArrowUp','ArrowDown','ArrowLeft','ArrowRight'].includes(e.code))e.preventDefault();if(!keys.has(e.code)&&tapKeys.has(e.code))pressed.add(e.code);keys.add(e.code);if(e.code==='F3')debug=!debug;if(actionMap.pause.includes(e.code)){if(view==='playing')pauseGame();else if(view==='paused')resumeGame()}},{passive:false});
 addEventListener('keyup',e=>{keys.delete(e.code);if(actionMap.jump.includes(e.code)&&player.vy< -90)player.vy=-90});
 function bindTouch(container){container.innerHTML='';const group=document.createElement('div');group.className='touch-group';const dpad=document.createElement('div');dpad.className='touch-dpad';[['left','←','left'],['right','→','right']].forEach(([cls,label,act])=>{const b=document.createElement('button');b.className='touch-btn '+cls;b.textContent=label;b.setAttribute('aria-label',act);bindTouchButton(b,act);dpad.appendChild(b)});const acts=document.createElement('div');acts.className='touch-group';[['A','slash'],['B','bolt'],['✦','dash'],['↑','jump']].forEach(([label,act])=>{const b=document.createElement('button');b.className='touch-btn';b.textContent=label;b.setAttribute('aria-label',act);bindTouchButton(b,act);acts.appendChild(b)});group.append(dpad);container.append(group,acts)}
 function bindTouchButton(el,act){const codes={left:'Touch:left',right:'Touch:right',jump:'Touch:jump',slash:'Touch:slash',bolt:'Touch:bolt',dash:'Touch:dash'};el.addEventListener('pointerdown',e=>{e.preventDefault();el.setPointerCapture(e.pointerId);touchPointers.set(e.pointerId,codes[act]);keys.add(codes[act]);if(tapActions.has(act))pressed.add(codes[act]);el.classList.add('down');audioWake();if(navigator.vibrate)navigator.vibrate(8)});const release=e=>{const code=touchPointers.get(e.pointerId);if(code){touchPointers.delete(e.pointerId);if(!Array.from(touchPointers.values()).includes(code))keys.delete(code)}el.classList.remove('down')};el.addEventListener('pointerup',release);el.addEventListener('pointercancel',release);el.addEventListener('lostpointercapture',release)}
@@ -282,7 +309,7 @@ bindTouch($('#landscapeTouch'));bindTouch($('#portraitTouch'));
 // Audio (js/audio.js)
 const audio=window.createSuperVAudio({settings,get view(){return view},get boss(){return boss},get level(){return level},get levelIndex(){return levelIndex}});
 function audioWake(){audio.wake()}
-function sfx(name){audio.sfx(name)}
+function sfx(name,pitch){audio.sfx(name,pitch)}
 function toggleMute(){settings.sound=!settings.sound;safeStore.set('sound',settings.sound);audio.applyVolume();$('#muteBtn').textContent=settings.sound?'♫':'×';if(settings.sound)audioWake()}
 // Physics
 const player={x:44,y:150,w:15,h:29,vx:0,vy:0,face:1,onGround:false,coyote:0,jumpBuffer:0,jumps:0,health:3,lives:3,mana:100,invuln:0,dash:0,dashCD:0,dashSerial:0,slash:0,slashCD:0,slashSerial:0,anim:0,form:0,stompCombo:0,dead:false,respawnPending:false,deathTimer:0,squashX:1,squashY:1};
@@ -303,9 +330,12 @@ function movePlayer(dt){if(view!=='playing'||player.dead)return;const p=player;i
  const oldForm=p.form;p.form=Math.max(0,p.form-dt);if(oldForm>0&&p.form===0){sfx('formEnd');spawnBurst(p.x+p.w/2,p.y+12,12,palette.violet)}
  const inFog=level.theme==='forest'&&level.fogZones.some(z=>p.x+p.w/2>=z.x&&p.x+p.w/2<z.x+z.w);p.mana=Math.min(C.MANA_MAX,p.mana+(inFog?3:8)*dt);p.anim+=dt*(Math.abs(p.vx)>.5?12:3);
  if(p.dash<=0)p.vy=Math.min(560,p.vy+gravity()*dt);
- const wasGrounded=p.onGround,oldY=p.y;p.x+=p.vx*dt;collideX(p);p.y+=p.vy*dt;p.onGround=false;collideY(p,oldY);
+ const wasGrounded=p.onGround,oldY=p.y,fallSpeed=p.vy;p.x+=p.vx*dt;collideX(p);p.y+=p.vy*dt;p.onGround=false;collideY(p,oldY);
  for(const plat of level.platforms){if(p.vy>=0&&oldY+p.h<=plat.y+3&&p.y+p.h>=plat.y&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){p.y=plat.y-p.h;p.vy=0;p.onGround=true;p.jumps=0;p.riding=plat}}
- if(!wasGrounded&&p.onGround){p.squashX=1.22;p.squashY=.76;spawnBurst(p.x+p.w/2,p.y+p.h,7,'#b7a5ce')}
+ if(!wasGrounded&&p.onGround){p.stompCombo=0;const heavy=fallSpeed>400;p.squashX=heavy?1.3:1.22;p.squashY=heavy?.7:.76;
+  for(let i=0;i<(heavy?10:6);i++){const d=i%2?1:-1;particle(p.x+p.w/2+d*rand(2,8),p.y+p.h-1,d*rand(30,heavy?115:60),rand(-34,-6),rand(.2,.4),'#b7a5ce',rand(1,heavy?3:2))}
+  if(heavy){shake=Math.max(shake,1.6);sfx('land')}}
+ if(p.onGround&&Math.abs(p.vx)>180&&(dustClock-=dt)<=0){dustClock=.09;particle(p.x+p.w/2-p.face*6,p.y+p.h-1,-p.face*rand(10,40),rand(-24,-6),.3,'#8f82a8',2)}
  p.squashX=lerp(p.squashX,1,Math.min(1,dt*10));p.squashY=lerp(p.squashY,1,Math.min(1,dt*10));p.x=clamp(p.x,0,level.width-p.w);
  if(p.dash>0)afterimages.push({x:p.x,y:p.y,face:p.face,life:.2});
  if(p.y>level.floor+100){hurt(true)}
@@ -313,9 +343,11 @@ function movePlayer(dt){if(view!=='playing'||player.dead)return;const p=player;i
 function collideX(o){for(const r of level.solids){if(o.x<r.x+r.w&&o.x+o.w>r.x&&o.y<r.y+r.h&&o.y+o.h>r.y){if(o.vx>0)o.x=r.x-o.w;else if(o.vx<0)o.x=r.x+r.w;o.vx=0}}}
 function collideY(o,oldY){for(const r of level.solids){if(o.x<r.x+r.w&&o.x+o.w>r.x&&o.y<r.y+r.h&&o.y+o.h>r.y){if(o.vy>0){o.y=r.y-o.h;o.onGround=true;o.jumps=0}else if(o.vy<0){o.y=r.y+r.h;if(r.question&&!r.used){r.used=true;spawnReward(r.x,r.y);score(100);bakeStaticLevel()}}o.vy=0}}
  for(const r of level.oneways){if(o.vy>=0&&oldY+o.h<=r.y&&o.y+o.h>=r.y&&o.x<r.x+r.w&&o.x+o.w>r.x){o.y=r.y-o.h;o.vy=0;o.onGround=true;o.jumps=0}}}
-function hurt(fall=false){
+function hurt(fall=false,cause){
  if(player.dead||!fall&&(player.invuln>0||player.form>0))return;
  levelDamage++;
+ if(mode.type==='story')playtest.hurt(levelIndex,player.x,cause||(fall?'fall':'hit'),player.health<=1);
+ flash=settings.reduce?.12:.3;flashColor='#ff2a4d';
  player.health--;player.invuln=.9;player.vy=fall?0:-180;player.vx=fall?0:-player.face*125;player.squashX=.8;player.squashY=1.18;hitStop=Math.max(hitStop,.045);sfx('hit');shake=6;
  if(player.health<=0){
   player.lives--;progress.add('deaths');player.dead=true;player.health=0;player.respawnPending=player.lives>0;player.deathTimer=.4;
@@ -353,10 +385,10 @@ function updateEntities(dt){
   if(level.theme==='forest'&&level.fogZones.some(z=>e.x>=z.x&&e.x<z.x+z.w))e.speed=e.type==='wisp'?25:28;
   else e.speed=(e.type==='wisp'?34:e.type==='crawler'?26:e.type==='drowned'?32:36)*(level.hard?1.2:1);
   const enemyDx=e.x+e.w/2-(player.x+player.w/2),slashRange=enemyDx*player.face>0&&Math.abs(enemyDx)<38&&Math.abs(e.y-(player.y+12))<28;
-  if(player.slash>0&&slashRange&&e.lastSlashSerial!==player.slashSerial){e.lastSlashSerial=player.slashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.035);sfx('slash');if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.bright)}continue}
+  if(player.slash>0&&slashRange&&e.lastSlashSerial!==player.slashSerial){e.lastSlashSerial=player.slashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.06);shake=Math.max(shake,2.2);spawnBurst(e.x+e.w/2,e.y+e.h/2,6,'#ffffff');sfx('slash');if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.bright)}continue}
   if(Math.abs(e.x-player.x)<28&&Math.abs(e.y-player.y)<34){
    if(e.dormant)continue;
-   if(player.vy>80&&player.y+player.h<e.y+12&&e.type!=='crawler'){e.alive=false;progress.add('enemies');player.vy=-260;player.jumps=1;player.stompCombo++;player.squashX=.85;player.squashY=1.2;hitStop=Math.max(hitStop,.035);score(150+player.stompCombo*25);sfx('stomp')}
+   if(player.vy>80&&player.y+player.h<e.y+12&&e.type!=='crawler'){e.alive=false;progress.add('enemies');player.vy=-260;player.jumps=1;player.stompCombo++;player.squashX=.85;player.squashY=1.2;hitStop=Math.max(hitStop,.035);score(150+player.stompCombo*25);sfx('stomp',1+Math.min(player.stompCombo,6)*.12);if(player.stompCombo>1)floatText(player.x,player.y-6,'×'+player.stompCombo)}
    else if(player.dash>0){if(e.type==='crawler'||e.lastDashSerial===player.dashSerial)continue;e.lastDashSerial=player.dashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.035);if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.violet)}}
    else if(e.type==='crawler'&&player.slash>0)continue;
    else hurt()
@@ -374,7 +406,7 @@ function updateEntities(dt){
  for(const it of items){
   if(it.got||Math.abs(player.x-it.x)>=16||Math.abs(player.y-it.y)>=27)continue;
   it.got=true;
-  if(it.type==='coin'){coins++;levelCoinCount++;souls++;progress.add('souls');score(100);sfx('coin');floatText(it.x,it.y,'+100');if(gsapOK)gsap.fromTo('#coinIcon',{rotation:0},{rotation:360,duration:.3,transformOrigin:'50% 50%'})}
+  if(it.type==='coin'){coins++;levelCoinCount++;souls++;progress.add('souls');score(100);coinChain=worldFrame-lastCoinFrame<40?Math.min(coinChain+1,7):0;lastCoinFrame=worldFrame;sfx('coin',Math.pow(2,coinChain/6));floatText(it.x,it.y,'+100');if(gsapOK)gsap.fromTo('#coinIcon',{rotation:0},{rotation:360,duration:.3,transformOrigin:'50% 50%'})}
   else if(it.type==='star'){levelStarFound=true;score(1000);toast('SECRET STAR · +1000',true);sfx('power')}
   else{
    if(it.type==='health')player.health=Math.min(maxHealth(),player.health+1);
@@ -424,6 +456,8 @@ function floatText(x,y,text){particles.push({x,y,vx:0,vy:-24,life:.8,max:.8,colo
 function particle(x,y,vx,vy,life,color,size=2){if(particles.length>=C.PARTICLE_CAP)particles.shift();particles.push({x,y,vx,vy,life,max:life,color,size})}
 function spawnBurst(x,y,n,color){for(let i=0;i<n;i++)particle(x,y,rand(-65,65),rand(-90,30),rand(.2,.6),color,rand(1,3))}
 const levelDefs=window.createSuperVLevels();
+// Playtest log (js/playtest.js) and save codes (js/save.js)
+const playtest=window.createSuperVPlaytest({store:safeStore,realms:levelDefs,formatTime:formatRunTime}),saves=window.createSuperVSave();
 let level={};
 function buildLevel(index){
  levelIndex=clamp(index,0,levelDefs.length-1);const d=levelDefs[levelIndex],map=d.map,cols=Math.max(...map.map(row=>row.length));
@@ -492,11 +526,11 @@ function renderGrade(result){
 }
 function nextLevel(){
  if(mode.type!=='story'){finishMode();return}
- const result=realmGrade();progress.realmCleared({index:levelIndex,grade:result.grade,hard:level.hard,time:levelElapsed,damage:levelDamage,voidCaught:levelVoidCaught,mode:'story'});score(Math.max(0,Math.floor(levelTime))*10);
+ const result=realmGrade();progress.realmCleared({index:levelIndex,grade:result.grade,hard:level.hard,time:levelElapsed,damage:levelDamage,voidCaught:levelVoidCaught,mode:'story'});playtest.clear(levelIndex,levelElapsed);score(Math.max(0,Math.floor(levelTime))*10);
  saveRunProgress();
  safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),levelIndex+1));
- if(levelIndex<levelDefs.length-1){view='result';$('#hud').classList.remove('active');$('#resultTitle').textContent='REALM CLEARED';$('#resultText').textContent=`Realm time ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)} · ${Math.ceil(levelTime)} seconds remain.`;$('#resultEyebrow').textContent='A new path opens';renderGrade(result);$('#resultNext').textContent='NEXT REALM';$('#resultNext').onclick=()=>{buildLevel(levelIndex+1);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden')};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
- else{safeStore.set('unlocked',levelDefs.length);safeStore.set('hardUnlocked',true);renderGrade(result);showResult('VICTORY',`All realms restored · Final score ${String(scoreValue).padStart(6,'0')}. ${level.name} ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}.`,true);sfx('win')}
+ if(levelIndex<levelDefs.length-1){view='result';$('#hud').classList.remove('active');$('#resultTitle').textContent='REALM CLEARED';$('#resultText').textContent=`Realm time ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)} · ${Math.ceil(levelTime)} seconds remain.`;$('#resultEyebrow').textContent='A new path opens';renderGrade(result);$('#resultNext').textContent='NEXT REALM';$('#resultNext').onclick=()=>{buildLevel(levelIndex+1);playtest.start(levelIndex);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden')};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
+ else{safeStore.set('unlocked',levelDefs.length);safeStore.set('hardUnlocked',true);const victory=()=>{renderGrade(result);showResult('VICTORY',`All realms restored · Final score ${String(scoreValue).padStart(6,'0')}. ${level.name} ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}.`,true);sfx('win')};playEnding(victory)}
 }
 function beginSpireChase(){
  // The summit portal collapses: a four-ledge escape route opens across the top of the spire toward a new portal on the far left.
@@ -526,7 +560,7 @@ function updateTide(dt){const t=level.tide;if(!t)return;const {L,R,H,P}=tideTimi
  // remember the last ledge that stays dry at high tide, so the water can send you back there
  if(player.onGround&&!player.dead&&!(player.riding&&player.riding.moving)&&player.y+player.h<=t.high-6)t.safe={x:player.x,y:player.y};
  if(!player.dead&&player.y+player.h>y+4)waterHit()}
-function waterHit(){const spot=level.tide.safe;hurt(true);if(player.dead||!spot)return;player.x=spot.x;player.y=spot.y;player.vx=0;player.vy=0;player.riding=null;player.invuln=1.2;toast('The tide drags you back to dry stone')}
+function waterHit(){const spot=level.tide.safe;hurt(true,'water');if(player.dead||!spot)return;player.x=spot.x;player.y=spot.y;player.vx=0;player.vy=0;player.riding=null;player.invuln=1.2;toast('The tide drags you back to dry stone')}
 function tideToLow(){const t=level.tide;if(!t)return;const {P}=tideTiming();t.clock=Math.max(0,Math.ceil(t.clock/P)*P);t.y=t.low;t.state='low';t.warning=false}
 function recordGhost(){if(mode.type!=='timeattack')return;const index=Math.floor(levelElapsed*30);while(ghostRec.length/3<=index)ghostRec.push(Math.round(player.x),Math.round(player.y),player.face)}
 function drawGhost(){if(!ghost||mode.type!=='timeattack'||view==='title')return;const f=ghost.frames,i=Math.min(Math.floor(levelElapsed*30),f.length/3-1)*3;if(i<0)return;
@@ -538,7 +572,7 @@ function bossRushNext(){if(mode.round===1){mode.round=2;mode.nextBossIn=1.6;toas
 const camera={x:0,y:0};function updateCamera(dt){const ease=1-Math.pow(.0005,dt),target=clamp(player.x-170+player.face*24,0,Math.max(0,level.width-C.W));camera.x=lerp(camera.x,target,ease);if(level.vertical){const topY=level.spireChase&&level.spireChase.active?-60:0,targetY=clamp(player.y+player.h/2-C.H*.55,topY,Math.max(0,level.height-C.H));camera.y=lerp(camera.y,targetY,ease)}else camera.y=lerp(camera.y,0,ease)}
 // Rendering
 let lookColors=null;
-const renderer=window.createSuperVRenderer({C,ctx,palette,get look(){return lookColors},get level(){return level},get camera(){return camera},get player(){return player},get worldFrame(){return worldFrame},get runePulse(){return runePulse},get items(){return items},get enemies(){return enemies},get boss(){return boss},get hazards(){return hazards},get projectiles(){return projectiles}});
+const renderer=window.createSuperVRenderer({C,ctx,palette,get look(){return lookColors},get contrast(){return settings.contrast},get level(){return level},get camera(){return camera},get player(){return player},get worldFrame(){return worldFrame},get runePulse(){return runePulse},get items(){return items},get enemies(){return enemies},get boss(){return boss},get hazards(){return hazards},get projectiles(){return projectiles}});
 function inCamera(x,w=0){return renderer.inCamera(x,w)}
 function drawLevel(){renderer.drawLevel()}
 // UI
@@ -568,18 +602,25 @@ function updateHUD(){
  if(boss&&boss.hp>0){const phase=boss.phase===2?' · ENRAGED':'';const html=boss.title+phase+' <span class="bar boss" style="display:inline-block;vertical-align:middle"><i style="width:'+(boss.hp/boss.maxHp*100)+'%"></i></span>';if(hint.innerHTML!==html)hint.innerHTML=html}
  else setHUDText('#hudHint',level.spireChase&&level.spireChase.active?'THE VOID RISES · Run left to the portal':level.tide?(level.tide.warning?'THE TIDE RISES IN '+level.tide.countdown:level.tide.state==='low'?'Flooded Crypt · reach a high ledge before the tide':'HIGH TIDE · stay above the water'):level.vertical?'Ascend the Veil Spire · beware the wind':mode.type==='daily'?'DAILY · '+mode.twistName:mode.type==='timeattack'?(ghost?'GHOST BEST '+formatRunTime(ghost.time):'TIME ATTACK · first run sets your ghost'):levelIndex===0&&player.x<250?controlHint:'')
 }
-function showScreen(name){['titleScreen','panelScreen','pauseScreen','resultScreen'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==name))}
+// Animated pixel-art Super V on the pause and result screens (the same sprite as in game)
+function drawPortraits(){portraitFrame++;document.querySelectorAll('.screen:not(.hidden) .pixel-portrait').forEach(c=>{const g=c.getContext('2d');g.setTransform(1,0,0,1,0,0);g.imageSmoothingEnabled=false;
+ const bg=g.createRadialGradient(42,36,4,42,42,46);bg.addColorStop(0,'#3a2a60');bg.addColorStop(1,'#0e0b18');g.fillStyle=bg;g.fillRect(0,0,84,84);
+ for(let i=0;i<6;i++){const y=(80-((portraitFrame*.4+i*15)%80)),x=12+i*12;g.globalAlpha=.4;g.fillStyle='#c4b5fd';g.fillRect(x,y,2,2)}g.globalAlpha=1;
+ const win=view==='result'&&resultWin,pose=win&&portraitFrame%100<14?'slash':'idle';renderer.drawSprite(g,{x:40,y:72,scale:2,face:1,frame:portraitFrame,pose})})}
+function showScreen(name){['titleScreen','panelScreen','pauseScreen','resultScreen'].forEach(id=>$('#'+id).classList.toggle('hidden',id!==name));setTimeout(()=>menuNav.refocus(),0)}
+function menuBack(){if(ending.isOpen())return;if(!$('#panelScreen').classList.contains('hidden')){const c=$('#panelContent'),b=c.querySelector('[data-open-settings]')||[...c.querySelectorAll('[data-close]')].pop();if(b)b.click();setTimeout(()=>menuNav.refocus(),0);return}if(view==='paused')resumeGame()}
 function startGame(which=0){startRun({type:'story',realm:which})}
 function startRun(m){pressed.clear();$('#resultShare').hidden=true;audioWake();if(shell.wantsLandscape())shell.enterLandscape();
  mode=Object.assign({},m);if(mode.type==='bossrush'){mode.realm=2;mode.round=1;mode.nextBossIn=0}
  scoreValue=0;coins=0;
  if(mode.type==='story'){player.lives=3+Math.min(2,safeStore.get('bonusLives',0));safeStore.set('bonusLives',0)}else player.lives=mode.type==='timeattack'?99:3;
- player.mana=100;ghost=mode.type==='timeattack'?modes.loadGhost(mode.realm):null;buildLevel(mode.realm);player.health=maxHealth();
+ player.mana=100;ghost=mode.type==='timeattack'?modes.loadGhost(mode.realm):null;buildLevel(mode.realm);if(mode.type==='story')playtest.start(mode.realm);player.health=maxHealth();
  if(mode.type==='bossrush')setupBossRush();
  view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden');if(gsapOK)gsap.fromTo('#hud',{opacity:0},{opacity:1,duration:.5});
  if(mode.type!=='story')toast(mode.type==='timeattack'?(ghost?'TIME ATTACK · Beat your ghost: '+formatRunTime(ghost.time):'TIME ATTACK · This run becomes your ghost'):mode.type==='bossrush'?'BOSS RUSH · Two knights stand in your way':'DAILY · '+mode.twistName+' · '+mode.twistDesc,true);
  shell.checkRotate()}
 function modeFailed(){
+ resultWin=false;
  let title,text,eyebrow;
  if(mode.type==='daily'){title='DAILY FAILED';text=`${mode.twistName} · ${level.name} · fell after ${formatRunTime(levelElapsed)} · try again`;eyebrow='Daily Challenge · '+mode.date}
  else if(mode.type==='bossrush'){title='GAUNTLET LOST';text=`${mode.round===2?'The Ascended Knight':'The Shadow Knight'} stands · ${formatRunTime(levelElapsed)} · try again`;eyebrow='Boss Rush'}
@@ -592,6 +633,7 @@ async function shareResult(text){
  let ok=false;try{await navigator.clipboard.writeText(text);ok=true}catch{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();try{ok=document.execCommand('copy')}catch{}t.remove()}
  toast(ok?'Copied · paste it anywhere to share':'Could not copy here',true);if(ok)$('#resultShare').textContent='COPIED ✓'}
 function finishMode(){
+ resultWin=true;
  const time=levelElapsed;saveRunProgress();progress.realmCleared({index:levelIndex,grade:null,hard:false,time,damage:levelDamage,voidCaught:levelVoidCaught,mode:mode.type});
  let title,text,eyebrow;
  if(mode.type==='timeattack'){const r=modes.finishTimeAttack(levelIndex,time,ghostRec);if(r.beatGhost)progress.unlock('ghost_buster');title=r.record?'NEW RECORD':'TIME ATTACK';text=`${level.name} · ${formatRunTime(time)} · Best ${formatRunTime(r.best)}${r.record?' · Your ghost will race this run.':''}`;eyebrow='Race your shadow'}
@@ -599,11 +641,20 @@ function finishMode(){
  else{const r=modes.finishDaily(mode.date,time);progress.unlock('daily_devotion');title='DAILY CLEARED';text=`${level.name} · ${mode.twistName} · ${formatRunTime(time)} · Best today ${formatRunTime(r.best)}`;eyebrow=r.record?'New best today':'Daily Challenge'}
  sfx('win');showModeResult(title,text,eyebrow);if(mode.type==='daily')offerShare(true)}
 function showModeResult(title,text,eyebrow){view='result';$('#resultShare').hidden=true;$('#hud').classList.remove('active');$('#resultTitle').textContent=title;$('#resultText').textContent=text;$('#resultReport').hidden=true;$('#resultEyebrow').textContent=eyebrow;$('#resultNext').textContent='TRY AGAIN';const again=Object.assign({},mode);$('#resultNext').onclick=()=>startRun(again);showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
+function playEnding(then){view='ending';$('#hud').classList.remove('active');progress.flush();const st=progress.stats();
+ ending.play([['Final score',String(scoreValue).padStart(6,'0')],['Souls collected',Math.floor(st.souls)],['Enemies defeated',Math.floor(st.enemies)],['Lives lost',Math.floor(st.deaths)],['Achievements',progress.unlockedCount()+' / '+progress.ACHIEVEMENTS.length],['Time played',Math.max(1,Math.round(st.playTime/60))+' min']]).then(then)}
 function pauseGame(){if(view!=='playing')return;pressed.clear();view='paused';showScreen('pauseScreen')}
 function resumeGame(){if(view!=='paused'&&view!=='playing')return;pressed.clear();view='playing';showScreen('titleScreen');$('#titleScreen').classList.add('hidden')}
-function showResult(title,text,victory){$('#resultShare').hidden=true;if(mode.type!=='story'&&!victory){modeFailed();return}saveRunProgress();view='result';$('#hud').classList.remove('active');$('#bestScore').textContent=String(bestScore).padStart(6,'0');$('#resultTitle').textContent=title;$('#resultText').textContent=text;$('#resultReport').hidden=!victory;$('#resultEyebrow').textContent=victory?'A legend written in violet':'The shadows claim their due';$('#resultNext').textContent=victory&&levelIndex<levelDefs.length-1?'NEXT REALM':'PLAY AGAIN';$('#resultNext').onclick=()=>{if(victory&&levelIndex<levelDefs.length-1){buildLevel(levelIndex+1);resumeGame()}else startGame(0)};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
+function showResult(title,text,victory){resultWin=!!victory;$('#resultShare').hidden=true;if(mode.type!=='story'&&!victory){modeFailed();return}saveRunProgress();view='result';$('#hud').classList.remove('active');$('#bestScore').textContent=String(bestScore).padStart(6,'0');$('#resultTitle').textContent=title;$('#resultText').textContent=text;$('#resultReport').hidden=!victory;$('#resultEyebrow').textContent=victory?'A legend written in violet':'The shadows claim their due';$('#resultNext').textContent=victory&&levelIndex<levelDefs.length-1?'NEXT REALM':'PLAY AGAIN';$('#resultNext').onclick=()=>{if(victory&&levelIndex<levelDefs.length-1){buildLevel(levelIndex+1);playtest.start(levelIndex);resumeGame()}else startGame(0)};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
 function panel(kind){const content=$('#panelContent');let html='';if(kind!=='controls')rebindAction=null;if(kind!=='gamepad')padRebind=null;if(kind==='how')html=`<div class="panel-head"><div><div class="eyebrow">Field notes</div><h2>HOW TO PLAY</h2></div><button class="close" data-close>✕</button></div><p class="sub">A short guide for surviving the Veil.</p><div class="rows"><div class="row"><span>Move / run</span><span>${primaryKey('left')} ${primaryKey('right')} or ← → · hold ${primaryKey('run')}</span></div><div class="row"><span>Jump / double jump</span><span>${primaryKey('jump')} · tap again in air</span></div><div class="row"><span>Dagger slash</span><span>${primaryKey('slash')} · break cracked runes</span></div><div class="row"><span>Shadow bolt</span><span>${primaryKey('bolt')} · spends 22 mana</span></div><div class="row"><span>Shadow dash</span><span>${primaryKey('dash')} · brief invulnerability</span></div><div class="row"><span>Pause / debug</span><span>${primaryKey('pause')} or Esc · F3 hitboxes</span></div></div><p class="sub" style="margin:15px 0 0">Stomp most enemies to bounce. Crawlers need a slash. Find each hidden star and track your realm best times. Spire winds push sideways; its summit portal triggers a rising-void escape. In the Flooded Crypt, reach a high ledge before the tide comes in. Change keys in Settings → Keyboard controls.</p>`;
- if(kind==='settings')html=`<div class="panel-head"><div><div class="eyebrow">Make it yours</div><h2>SETTINGS</h2></div><button class="close" data-close>✕</button></div><p class="sub">Saved on this device. Audio starts after your first interaction.</p><div class="rows">${settingRow('sound','Sound',settings.sound)}${volumeRow('master','Master volume',audio.MASTER_LEVELS)}${settingRow('music','Music',settings.music)}${volumeRow('music','Music volume',audio.MUSIC_LEVELS)}${settingRow('left','Left-handed touch layout',settings.left)}${settingRow('reduce','Reduced motion',settings.reduce)}<div class="row"><span>HUD layout</span><button class="toggle choice" data-open-hud>CUSTOMIZE ›</button></div><div class="row"><span>Keyboard controls</span><button class="toggle choice" data-open-controls>CUSTOMIZE ›</button></div><div class="row"><span>Controller buttons</span><button class="toggle choice" data-open-gamepad>CUSTOMIZE ›</button></div><div class="row"><span>Touch controls</span><button class="toggle choice" data-open-touch>CUSTOMIZE ›</button></div>${safeStore.get('hardUnlocked',false)?settingRow('hard','Hard mode',settings.hard):'<div class="row"><span>Hard mode</span><span>Clear all realms to unlock</span></div>'}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn" data-open-shop>SOUL SHOP · ${souls} SOULS</button><button class="btn" data-close>DONE</button></div>`;
+ if(kind==='settings'){const tab=(id,label)=>`<button class="tab${settingsTab===id?' on':''}" role="tab" aria-selected="${settingsTab===id}" data-tab="${id}">${label}</button>`,open=(label,attr)=>`<div class="row"><span>${label}</span><button class="toggle choice" ${attr}>CUSTOMIZE ›</button></div>`;
+  const body={audio:settingRow('sound','Sound',settings.sound)+volumeRow('master','Master volume',audio.MASTER_LEVELS)+settingRow('music','Music',settings.music)+volumeRow('music','Music volume',audio.MUSIC_LEVELS),
+   controls:open('Keyboard keys','data-open-controls')+open('Controller buttons','data-open-gamepad')+open('Touch buttons','data-open-touch')+settingRow('left','Left-handed touch layout',settings.left),
+   display:open('HUD layout','data-open-hud')+settingRow('contrast','High-contrast warnings',settings.contrast)+settingRow('reduce','Reduced motion',settings.reduce)+`<div class="row"><span>Graphics<small class="key-extra">Lite turns off glow for slower phones</small></span><button class="toggle choice" data-gfx aria-label="Change graphics quality">${GFX_LABEL[settings.gfx]}${settings.gfx==='auto'&&liteActive?' · LITE':''}</button></div>`,
+   game:(safeStore.get('hardUnlocked',false)?settingRow('hard','Hard mode',settings.hard):'<div class="row"><span>Hard mode</span><span>Clear all realms to unlock</span></div>')+open('Save data · backup or move device','data-open-save')+open('Playtest report','data-open-playtest')}[settingsTab];
+  html=`<div class="panel-head"><div><div class="eyebrow">Make it yours</div><h2>SETTINGS</h2></div><button class="close" data-close>✕</button></div><div class="tabs" role="tablist" aria-label="Settings sections">${tab('audio','AUDIO')}${tab('controls','CONTROLS')}${tab('display','DISPLAY')}${tab('game','GAME')}</div><div class="rows">${body}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn" data-open-shop>SOUL SHOP · ${souls} SOULS</button><button class="btn" data-close>DONE</button></div>`}
+ if(kind==='save')html=`<div class="panel-head"><div><div class="eyebrow">Keep your legend</div><h2>SAVE DATA</h2></div><button class="close" data-close>✕</button></div><p class="sub">Copy this code to back up your progress or move it to another browser or device. Paste a code below to load it. Time Attack ghosts stay on this device; best times travel.</p><textarea class="save-code" id="saveOut" readonly rows="4" aria-label="Your save code">${saves.exportCode()}</textarea><button class="btn primary" data-save-copy style="width:100%;margin:8px 0 14px">COPY MY SAVE CODE</button><textarea class="save-code" id="saveIn" rows="3" placeholder="Paste a save code here (it starts with SV1-)" aria-label="Paste a save code"></textarea><p class="sub save-msg" id="saveMsg" role="status"></p><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px"><button class="btn" data-save-load>LOAD CODE</button><button class="btn" data-open-settings>BACK</button></div>`;
+ if(kind==='playtest')html=playtest.panelHTML();
  if(kind==='shop'){const bonusLives=Math.min(2,safeStore.get('bonusLives',0)),atCap=bonusLives>=2;html=`<div class="panel-head"><div><div class="eyebrow">Spend your collected souls</div><h2>SOUL SHOP</h2></div><button class="close" data-close>✕</button></div><p class="sub">Wallet: <strong style="color:#f4ce69">${souls} souls</strong>. One extra starting life costs ${C.SOUL_LIFE_COST} souls. Maximum bonus: 2 lives.</p><button class="btn primary" data-buy-life ${souls<C.SOUL_LIFE_COST||atCap?'disabled':''}>${atCap?'LIFE BONUS LIMIT REACHED':`BUY +1 STARTING LIFE · ${C.SOUL_LIFE_COST} SOULS`}</button><div class="screen-footer"><span>Next run bonus</span><strong>${bonusLives} / 2 lives</strong></div>`}
  if(kind==='levels'){const unlocked=safeStore.get('unlocked',0);html=`<div class="panel-head"><div><div class="eyebrow">Choose your realm</div><h2>LEVEL SELECT</h2></div><button class="close" data-close>✕</button></div><p class="sub">Clear a realm to unlock the path ahead.</p><div class="level-grid">${levelCards(unlocked)}</div>`}
  if(kind==='hud'){const h=settings.hud,choice=(k,label)=>{const opt=HUD_CHOICES[k].find(o=>o[0]===h[k])||HUD_CHOICES[k][0];return `<div class="row"><span>${label}</span><button class="toggle choice" data-hud="${k}" aria-label="Change ${label}">${opt[1]}</button></div>`},flag=(k,label)=>`<div class="row"><span>${label}</span><button class="toggle" data-hud="${k}" aria-label="Toggle ${label}">${h[k]?'SHOW':'HIDE'}</button></div>`;
@@ -615,9 +666,19 @@ function panel(kind){const content=$('#panelContent');let html='';if(kind!=='con
  if(kind==='modes')html=modes.panelHTML(safeStore.get('unlocked',0),progress.isUnlocked('knightfall')||safeStore.get('unlocked',0)>=3,!safeStore.get('modesIntro',false));
  if(kind==='records')html=progress.panelHTML();
  if(kind==='install')html=`<div class="panel-head"><div><div class="eyebrow">Play offline</div><h2>INSTALL SUPER V</h2></div><button class="close" data-close>✕</button></div><p class="sub">Add the game to your home screen. It opens full screen and plays with no connection.</p><div class="rows"><div class="row"><span>1. Tap the Share button in Safari</span><span>⬆︎</span></div><div class="row"><span>2. Choose “Add to Home Screen”</span><span>＋</span></div><div class="row"><span>3. Open Super V from your home screen</span><span>▶</span></div></div><button class="btn" data-close style="margin-top:14px;width:100%">GOT IT</button>`;
- content.innerHTML=html;showScreen('panelScreen');content.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{rebindAction=null;showScreen(view==='title'?'titleScreen':'pauseScreen')});content.querySelectorAll('[data-open-shop]').forEach(b=>b.onclick=()=>panel('shop'));content.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{if(!b.disabled)startGame(+b.dataset.level)});content.querySelectorAll('[data-buy-life]').forEach(b=>b.onclick=()=>{const bonusLives=safeStore.get('bonusLives',0);if(souls<C.SOUL_LIFE_COST||bonusLives>=2)return;souls-=C.SOUL_LIFE_COST;safeStore.set('souls',souls);safeStore.set('bonusLives',bonusLives+1);panel('shop')});content.querySelectorAll('[data-volume]').forEach(b=>b.onclick=()=>{const key=b.dataset.volume+'Volume',list=(b.dataset.volume==='master'?audio.MASTER_LEVELS:audio.MUSIC_LEVELS).map(l=>l[0]);settings[key]=list[(list.indexOf(settings[key])+1)%list.length];safeStore.set(key,settings[key]);audioWake();audio.applyVolume();panel('settings')});
+ content.innerHTML=html;if(kind==='playtest')playtest.drawStrips(content);showScreen('panelScreen');content.querySelectorAll('[data-close]').forEach(b=>b.onclick=()=>{rebindAction=null;showScreen(view==='title'?'titleScreen':'pauseScreen')});content.querySelectorAll('[data-open-shop]').forEach(b=>b.onclick=()=>panel('shop'));content.querySelectorAll('[data-level]').forEach(b=>b.onclick=()=>{if(!b.disabled)startGame(+b.dataset.level)});content.querySelectorAll('[data-buy-life]').forEach(b=>b.onclick=()=>{const bonusLives=safeStore.get('bonusLives',0);if(souls<C.SOUL_LIFE_COST||bonusLives>=2)return;souls-=C.SOUL_LIFE_COST;safeStore.set('souls',souls);safeStore.set('bonusLives',bonusLives+1);panel('shop')});content.querySelectorAll('[data-volume]').forEach(b=>b.onclick=()=>{const key=b.dataset.volume+'Volume',list=(b.dataset.volume==='master'?audio.MASTER_LEVELS:audio.MUSIC_LEVELS).map(l=>l[0]);settings[key]=list[(list.indexOf(settings[key])+1)%list.length];safeStore.set(key,settings[key]);audioWake();audio.applyVolume();panel('settings')});
  content.querySelectorAll('[data-open-controls]').forEach(b=>b.onclick=()=>panel('controls'));
  content.querySelectorAll('[data-open-gamepad]').forEach(b=>b.onclick=()=>panel('gamepad'));
+ content.querySelectorAll('[data-tab]').forEach(b=>b.onclick=()=>{settingsTab=b.dataset.tab;panel('settings')});
+ content.querySelectorAll('[data-gfx]').forEach(b=>b.onclick=()=>{const list=['auto','high','lite'];settings.gfx=list[(list.indexOf(settings.gfx)+1)%list.length];safeStore.set('gfx',settings.gfx);applyGfx();panel('settings')});
+ content.querySelectorAll('[data-open-save]').forEach(b=>b.onclick=()=>panel('save'));
+ content.querySelectorAll('[data-open-playtest]').forEach(b=>b.onclick=()=>panel('playtest'));
+ content.querySelectorAll('[data-save-copy]').forEach(b=>b.onclick=async()=>{const ok=await copyText($('#saveOut').value);b.textContent=ok?'COPIED ✓ · KEEP IT SOMEWHERE SAFE':'SELECT THE CODE AND COPY IT';if(!ok){$('#saveOut').focus();$('#saveOut').select()}});
+ content.querySelectorAll('[data-save-load]').forEach(b=>b.onclick=()=>{const msg=$('#saveMsg'),code=$('#saveIn').value,r=saves.parse(code);if(!r.ok){msg.textContent=r.msg;msg.classList.add('bad');delete b.dataset.confirm;b.textContent='LOAD CODE';return}
+  if(!b.dataset.confirm){b.dataset.confirm='1';msg.classList.remove('bad');msg.textContent=`Valid code${r.time?' from '+new Date(r.time).toLocaleDateString():''}: ${r.count} saved items, realms unlocked up to ${String(Math.min(levelDefs.length,(+r.unlocked||0)+1)).padStart(2,'0')}. Loading replaces the progress on this device. Press again to confirm.`;b.textContent='CONFIRM · REPLACE MY SAVE';return}
+  progress.freeze();playtest.freeze();saves.importCode(code);msg.textContent='Save loaded. Restarting…';setTimeout(()=>location.reload(),500)});
+ content.querySelectorAll('[data-pt-copy]').forEach(b=>b.onclick=async()=>{const ok=await copyText(playtest.reportText());b.textContent=ok?'COPIED ✓':'COPY FAILED'});
+ content.querySelectorAll('[data-pt-reset]').forEach(b=>b.onclick=()=>{if(!b.dataset.confirm){b.dataset.confirm='1';b.textContent='SURE? TAP AGAIN';return}playtest.reset();panel('playtest')});
  content.querySelectorAll('[data-padbind]').forEach(b=>b.onclick=()=>{padRebind=b.dataset.padbind;const g=navigator.getGamepads&&navigator.getGamepads()[0];padPrev=g?g.buttons.map(x=>!!(x&&x.pressed)):[];panel('gamepad')});
  content.querySelectorAll('[data-pad-reset]').forEach(b=>b.onclick=()=>{safeStore.set('pad',{});padMap=loadPad();panel('gamepad')});
  content.querySelectorAll('[data-open-touch]').forEach(b=>b.onclick=()=>panel('touch'));
@@ -634,6 +695,7 @@ function panel(kind){const content=$('#panelContent');let html='';if(kind!=='con
  content.querySelectorAll('[data-hud]').forEach(b=>b.onclick=()=>{const k=b.dataset.hud,h=settings.hud;if(HUD_CHOICES[k]){const list=HUD_CHOICES[k].map(o=>o[0]);h[k]=list[(list.indexOf(h[k])+1)%list.length]}else h[k]=!h[k];safeStore.set('hud',h);applyHUD();panel('hud')});
  content.querySelectorAll('[data-hud-reset]').forEach(b=>b.onclick=()=>{settings.hud=Object.assign({},HUD_DEFAULTS);safeStore.set('hud',settings.hud);applyHUD();panel('hud')});
  content.querySelectorAll('[data-setting]').forEach(b=>b.onclick=()=>{const key=b.dataset.setting;settings[key]=!settings[key];safeStore.set(key,settings[key]);if(key==='left'){const direction=settings.left?'row-reverse':'row';$('#landscapeTouch').style.flexDirection=direction;$('#portraitTouch').style.flexDirection=direction}if(key==='reduce'){gsapOK=!!window.gsap&&!settings.reduce;document.documentElement.classList.toggle('reduce-motion',settings.reduce);if(window.gsap)settings.reduce?gsap.globalTimeline.pause():gsap.globalTimeline.play()}if(key==='sound'){audio.applyVolume();$('#muteBtn').textContent=settings.sound?'♫':'×'}if(key==='music'&&settings.music)audioWake();panel($('#panelContent [data-touch]')?'touch':'settings')})}
+async function copyText(text){try{await navigator.clipboard.writeText(text);return true}catch{const t=document.createElement('textarea');t.value=text;t.style.cssText='position:fixed;opacity:0';document.body.appendChild(t);t.select();let ok=false;try{ok=document.execCommand('copy')}catch{}t.remove();return ok}}
 function volumeRow(key,label,levels){return `<div class="row"><span>${label}</span><button class="toggle choice" data-volume="${key}" aria-label="Change ${label}">${(levels.find(l=>l[0]===settings[key+'Volume'])||levels[2])[1]}</button></div>`}
 function settingRow(key,label,on){return `<div class="row"><span>${label}</span><button class="toggle" data-setting="${key}" aria-label="Toggle ${label}">${on?'ON':'OFF'}</button></div>`}
 function levelCards(unlocked){
@@ -646,7 +708,7 @@ function levelCards(unlocked){
   return `<button class="btn level-card" data-level="${i}" ${i>unlocked?'disabled':''} style="${i>unlocked?'opacity:.45;cursor:not-allowed':''}"><span class="eyebrow">REALM 0${i+1}</span><strong>${realm.name}</strong><small>${descriptions[i]}</small><span class="level-best"><b class="level-grade">${grade==='—'?'☆':grade}</b> ${star} · ${stats?stats.coins:0}/${total} souls</span><span class="level-best">Best time · ${bestTime===null?'--:--.--':formatRunTime(bestTime)}${hardTime===null?'':` · Hard ${formatRunTime(hardTime)}`}</span><span class="level-meter"><i style="width:${ratio}%"></i></span><span style="font-size:10px;color:#c4b5fd">${i>unlocked?'LOCKED':'ENTER →'}</span></button>`
  }).join('')
 }
-function setTitle(){saveRunProgress();pressed.clear();view='title';$('#hud').classList.remove('active');showScreen('titleScreen');if(gsapOK){gsap.fromTo('#titleScreen h1',{y:-24,opacity:0},{y:0,opacity:1,duration:.8,ease:'bounce.out'});gsap.to('#playBtn',{scale:1.025,duration:.8,yoyo:true,repeat:-1,ease:'sine.inOut'})}}
+function setTitle(){if((view==='paused'||view==='playing')&&mode.type==='story')playtest.quit(levelIndex);saveRunProgress();pressed.clear();view='title';$('#hud').classList.remove('active');showScreen('titleScreen');if(gsapOK){gsap.fromTo('#titleScreen h1',{y:-24,opacity:0},{y:0,opacity:1,duration:.8,ease:'bounce.out'});gsap.to('#playBtn',{scale:1.025,duration:.8,yoyo:true,repeat:-1,ease:'sine.inOut'})}}
 // Game Loop
 function update(dt){
  worldFrame++;if(view!=='playing')return;
@@ -679,12 +741,12 @@ function update(dt){
  updateCamera(dt);
  for(let i=particles.length-1;i>=0;i--){const p=particles[i];p.x+=p.vx*dt;p.y+=p.vy*dt;p.life-=dt;if(p.life<=0)particles.splice(i,1)}
  for(let i=afterimages.length-1;i>=0;i--){afterimages[i].life-=dt;if(afterimages[i].life<=0)afterimages.splice(i,1)}
- if(levelTime<=0&&!player.dead){hurt();if(!player.dead)levelTime=baseLevelTime()}
+ if(levelTime<=0&&!player.dead){hurt(false,'time');if(!player.dead)levelTime=baseLevelTime()}
  if(boss&&boss.hp<=0&&!boss.dying){boss.dying=true;boss.deathTimer=.6;boss.deathParticleTimer=0;boss.swing=0;sfx('death')}
  if(boss&&boss.dying){
   boss.deathTimer-=dt;boss.deathParticleTimer-=dt;
   if(boss.deathParticleTimer<=0&&boss.deathTimer>0){spawnBurst(boss.x+boss.w/2,level.floor-36,4,palette.violet);boss.deathParticleTimer=.07}
-  if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.35;setTimeout(()=>slow=1,700);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
+  if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
  }
  const reachedGoal=level.vertical?Math.abs(player.x+player.w/2-level.goalX)<20&&Math.abs(player.y+player.h/2-level.goalY)<26:player.x>level.goal;
  if(!player.dead&&reachedGoal){
@@ -697,13 +759,15 @@ function update(dt){
 function draw(){ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.84;if(shake<.15)shake=0}drawLevel();drawGhost();for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;if(p.text){ctx.font='bold '+p.size+'px system-ui';ctx.fillText(p.text,p.x-camera.x,p.y-camera.y)}else ctx.fillRect(p.x-camera.x,p.y-camera.y,p.size,p.size)}ctx.globalAlpha=1;
  afterimages.forEach(a=>{ctx.globalAlpha=a.life*1.7;ctx.fillStyle='#a78bfa';ctx.fillRect(a.x-camera.x,a.y-camera.y,player.w,player.h)});ctx.globalAlpha=1;
  if(debug){ctx.strokeStyle='#62f8e9';ctx.lineWidth=1;ctx.strokeRect(player.x-camera.x,player.y-camera.y,player.w,player.h);enemies.forEach(e=>e.alive&&ctx.strokeRect(e.x-camera.x,e.y-camera.y,e.w,e.h));ctx.fillStyle='#fff';ctx.font='10px monospace';ctx.fillText('FPS '+fps+' · x '+Math.round(player.x)+' · entities '+(enemies.length+projectiles.length),8,258)}
- ctx.restore()}
-function frame(ts){requestAnimationFrame(frame);pollGamepad();const delta=Math.min(.1,(ts-last)/1000||0);last=ts;fpsClock+=delta;frames++;if(fpsClock>=.5){fps= Math.round(frames/fpsClock);frames=0;fpsClock=0}if(view==='playing'){acc+=delta*slow*(mode.twist==='swift'?1.35:1);let steps=0;while(acc>=1/60&&steps<6){if(hitStop>0)hitStop=Math.max(0,hitStop-1/60);else update(1/60);acc-=1/60;steps++}if(steps>=6)acc=0}else acc=0;draw()}
-function resize(){const dpr=Math.min(devicePixelRatio||1,2),w=Math.round(C.W*dpr),h=Math.round(C.H*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false}
+ ctx.restore();
+ // full-screen flash: red when hurt, white on the final boss blow
+ if(flash>.01){ctx.globalAlpha=Math.min(1,flash);ctx.fillStyle=flashColor;ctx.fillRect(0,0,C.W,C.H);ctx.globalAlpha=1;flash*=.86}else flash=0}
+function frame(ts){requestAnimationFrame(frame);pollGamepad();const delta=Math.min(.1,(ts-last)/1000||0);last=ts;watchPerf(delta);if(view==='paused'||view==='result')drawPortraits();fpsClock+=delta;frames++;if(fpsClock>=.5){fps= Math.round(frames/fpsClock);frames=0;fpsClock=0}if(view==='playing'){acc+=delta*slow*(mode.twist==='swift'?1.35:1);let steps=0;while(acc>=1/60&&steps<6){if(hitStop>0)hitStop=Math.max(0,hitStop-1/60);else update(1/60);acc-=1/60;steps++}if(steps>=6)acc=0}else acc=0;draw()}
+function resize(){const dpr=liteActive?1:Math.min(devicePixelRatio||1,2),w=Math.round(C.W*dpr),h=Math.round(C.H*dpr);if(canvas.width!==w||canvas.height!==h){canvas.width=w;canvas.height=h}ctx.setTransform(dpr,0,0,dpr,0,0);ctx.imageSmoothingEnabled=false}
 addEventListener('resize',resize);addEventListener('orientationchange',()=>setTimeout(resize,100));document.addEventListener('visibilitychange',()=>{if(document.hidden&&view==='playing')pauseGame()});
 // Menus & controls
-$('#playBtn').onclick=()=>startGame(Math.min(safeStore.get('unlocked',0),levelDefs.length-1));$('#howBtn').onclick=()=>panel('how');$('#settingsBtn').onclick=()=>panel('settings');$('#levelBtn').onclick=()=>panel('levels');$('#modesBtn').onclick=()=>panel('modes');$('#recordsBtn').onclick=()=>panel('records');
-$('#pauseBtn').onclick=pauseGame;$('#muteBtn').onclick=toggleMute;$('#resumeBtn').onclick=resumeGame;$('#pauseSettingsBtn').onclick=()=>panel('settings');$('#quitBtn').onclick=setTitle;$('#resultTitleBtn').onclick=setTitle;
+$('#playBtn').onclick=()=>startGame(Math.min(safeStore.get('unlocked',0),levelDefs.length-1));$('#howBtn').onclick=()=>panel('how');$('#settingsBtn').onclick=()=>{settingsTab='audio';panel('settings')};$('#levelBtn').onclick=()=>panel('levels');$('#modesBtn').onclick=()=>panel('modes');$('#recordsBtn').onclick=()=>panel('records');
+$('#pauseBtn').onclick=pauseGame;$('#muteBtn').onclick=toggleMute;$('#resumeBtn').onclick=resumeGame;$('#pauseSettingsBtn').onclick=()=>{settingsTab='audio';panel('settings')};$('#quitBtn').onclick=setTitle;$('#resultTitleBtn').onclick=setTitle;
 $('#fullscreenBtn').onclick=$('#hudFullscreenBtn').onclick=async()=>{try{if(!document.fullscreenElement)await $('#gameWrap').requestFullscreen();else await document.exitFullscreen()}catch(e){toast('Fullscreen is not available here.')}};
 $('#panelScreen').addEventListener('click',e=>{if(e.target.id==='panelScreen'&&view==='title')showScreen('titleScreen')});
 applyHUD();
@@ -715,6 +779,10 @@ const shell=window.createSuperVShell({$,store:safeStore,settings,get view(){retu
 const progress=window.createSuperVProgress({store:safeStore,realmCount:levelDefs.length,formatTime:formatRunTime,onUnlock(a,reward){toast('ACHIEVEMENT · '+a.name.toUpperCase()+(reward?' · '+reward+' unlocked':''),true);sfx('achievement');lookColors=progress.look()}});
 lookColors=progress.look();
 const modes=window.createSuperVModes({store:safeStore,realms:levelDefs,formatTime:formatRunTime});
+// Controller and arrow-key menus (js/menu-nav.js), ending and credits (js/ending.js)
+const menuNav=window.createSuperVMenuNav({$,getView:()=>view,back:menuBack,start(){if(view==='paused')resumeGame()}});
+const ending=window.createSuperVEnding({mount:$('#gameWrap'),drawSprite:renderer.drawSprite,reduce:()=>settings.reduce,author:'VINCENZO'});
+applyGfx();
 if(gsapOK){gsap.fromTo('.hero img',{x:25,opacity:0},{x:0,opacity:1,duration:1.1,delay:.18,ease:'power2.out'});gsap.to('.hero img',{y:-7,duration:2.5,yoyo:true,repeat:-1,ease:'sine.inOut'})}
 resize();$('#bestScore').textContent=String(bestScore).padStart(6,'0');buildLevel(0);$('#toast').classList.remove('show');setTitle();requestAnimationFrame(frame);
 })();

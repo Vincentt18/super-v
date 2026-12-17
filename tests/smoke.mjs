@@ -164,7 +164,7 @@ try {
   check(!hud.shown.includes('Run'), 'run timer is hidden outside hard mode', hud.shown.join(','));
   await quit();
   const hudOption = async (key, times = 1) => { for (let n = 0; n < times; n++) { await click(`[data-hud="${key}"]`); await sleep(150); } };
-  await click('#settingsBtn'); await sleep(300); await click('[data-open-hud]'); await sleep(300);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="display"]'); await sleep(200); await click('[data-open-hud]'); await sleep(300);
   check(await js(`!!document.querySelector('[data-hud="size"]')`), 'Settings opens the HUD Layout panel');
   await hudOption('time'); await hudOption('dashText'); await hudOption('run'); await hudOption('size'); await hudOption('opacity', 2);
   const choices = await js(`[...document.querySelectorAll('[data-hud]')].map(b => b.dataset.hud + '=' + b.textContent).join(' ')`);
@@ -179,7 +179,7 @@ try {
   await startRealm(0);
   check((await js(hudState)).shown.join(',') === 'Lives,Run,Dash', 'HUD Layout choices are remembered after reloading');
   await quit();
-  await click('#settingsBtn'); await sleep(300); await click('[data-open-hud]'); await sleep(300); await click('[data-hud-reset]'); await sleep(300); await click('[data-close]'); await sleep(300);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="display"]'); await sleep(200); await click('[data-open-hud]'); await sleep(300); await click('[data-hud-reset]'); await sleep(300); await click('[data-close]'); await sleep(300);
   await startRealm(0);
   check((await js(hudState)).shown.join(',') === 'Lives,Time,Dash', 'HUD Layout RESET restores the default HUD');
   await quit();
@@ -197,7 +197,7 @@ try {
 
   // keyboard controls: rebind jump to U
   problems = [];
-  await click('#settingsBtn'); await sleep(300); await click('[data-open-controls]'); await sleep(300);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="controls"]'); await sleep(200); await click('[data-open-controls]'); await sleep(300);
   await click('[data-rebind="jump"]'); await sleep(150);
   const waiting = await js(`document.querySelector('[data-rebind="jump"]').textContent`);
   await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'KeyU', key: 'u', windowsVirtualKeyCode: 85}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'KeyU', key: 'u', windowsVirtualKeyCode: 85}); await sleep(200);
@@ -208,7 +208,7 @@ try {
   const hint = await js(`document.querySelector('#hudHint').textContent`);
   await quit();
   check(waiting.includes('PRESS') && bound === 'U' && keyline.includes('U') && hint.startsWith('U jump'), 'Keyboard controls: jump can be moved to U and the hints follow', JSON.stringify({waiting, bound, keyline, hint}));
-  await click('#settingsBtn'); await sleep(300); await click('[data-open-controls]'); await sleep(300); await click('[data-keys-reset]'); await sleep(200);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="controls"]'); await sleep(200); await click('[data-open-controls]'); await sleep(300); await click('[data-keys-reset]'); await sleep(200);
   check(await js(`document.querySelector('[data-rebind="jump"]').textContent`) === 'SPACE', 'Keyboard controls RESET restores Space for jump');
   await click('[data-close]'); await sleep(300);
 
@@ -237,7 +237,7 @@ try {
   const looks = await js(`({all: document.querySelectorAll('[data-look]').length, worn: document.querySelectorAll('.look.on').length})`);
   await click('[data-close]'); await sleep(300);
   check(modeStats && looks.all === 11 && looks.worn === 2, 'Records splits stats by mode and opens the Wardrobe', JSON.stringify({modeStats, looks}));
-  await click('#settingsBtn'); await sleep(300); await click('[data-open-gamepad]'); await sleep(300);
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="controls"]'); await sleep(200); await click('[data-open-gamepad]'); await sleep(300);
   const pad = await js(`[...document.querySelectorAll('[data-padbind]')].map(b => b.textContent).join(',')`);
   await click('[data-open-settings]'); await sleep(200); await click('[data-open-touch]'); await sleep(300);
   await click('[data-touch="size"]'); await sleep(150); await click('[data-touch="height"]'); await sleep(150);
@@ -252,6 +252,37 @@ try {
   const introGone = await js(`!document.querySelector('.mode-intro')`);
   await click('[data-close]'); await sleep(300);
   check(introShown && introGone, 'Game Modes explains the modes the first time, until dismissed');
+
+  // settings tabs, graphics, high contrast, save codes, playtest report
+  await click('#settingsBtn'); await sleep(300);
+  const tabs = await js(`[...document.querySelectorAll('[data-tab]')].map(t => t.textContent).join(',')`);
+  await click('[data-tab="display"]'); await sleep(200);
+  const gfx0 = await js(`document.querySelector('[data-gfx]').textContent`); await click('[data-gfx]'); await sleep(150); await click('[data-gfx]'); await sleep(150);
+  const lite = await js(`document.body.classList.contains('gfx-lite') && document.querySelector('#game').width === 480`);
+  await click('[data-gfx]'); await sleep(150);
+  check(tabs === 'AUDIO,CONTROLS,DISPLAY,GAME' && gfx0.startsWith('AUTO') && lite, 'Settings has four tabs, and Graphics: Lite applies', JSON.stringify({tabs, gfx0, lite}));
+  await click('[data-tab="game"]'); await sleep(200); await click('[data-open-save]'); await sleep(300);
+  const code = await js(`document.querySelector('#saveOut').value`);
+  await js(`localStorage.setItem('superV.unlocked', '0')`);
+  await js(`document.querySelector('#saveIn').value = 'not a code'`); await click('[data-save-load]'); await sleep(100);
+  const badMsg = await js(`document.querySelector('#saveMsg').classList.contains('bad')`);
+  await js(`document.querySelector('#saveIn').value = ${JSON.stringify('')} + document.querySelector('#saveOut').value`); await click('[data-save-load]'); await sleep(100); await click('[data-save-load]'); await sleep(2400);
+  const restored = await js(`localStorage.getItem('superV.unlocked')`);
+  check(code.startsWith('SV1-') && badMsg && restored === '4', 'Save code rejects a bad code and restores progress from a good one', JSON.stringify({start: code.slice(0, 6), badMsg, restored}));
+  await click('#settingsBtn'); await sleep(300); await click('[data-tab="game"]'); await sleep(200); await click('[data-open-playtest]'); await sleep(300);
+  const strips = await js(`document.querySelectorAll('[data-strip]').length`);
+  await click('[data-close]'); await sleep(300);
+  check(strips === 5, 'Playtest report shows a strip for each realm', String(strips));
+
+  // arrow keys and Enter move through menus; Esc goes back
+  await js(`document.activeElement && document.activeElement.blur()`);
+  for (let n = 0; n < 2; n++) { await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'ArrowDown', key: 'ArrowDown', windowsVirtualKeyCode: 40}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'ArrowDown', key: 'ArrowDown'}); await sleep(150); }
+  const navFocus = await js(`document.activeElement.id`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'Enter', key: 'Enter', windowsVirtualKeyCode: 13}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'Enter', key: 'Enter'}); await sleep(300);
+  const opened = await js(`!document.querySelector('#panelScreen').classList.contains('hidden')`);
+  await send('Input.dispatchKeyEvent', {type: 'keyDown', code: 'Escape', key: 'Escape', windowsVirtualKeyCode: 27}); await send('Input.dispatchKeyEvent', {type: 'keyUp', code: 'Escape', key: 'Escape'}); await sleep(300);
+  const closed = await js(`document.querySelector('#panelScreen').classList.contains('hidden')`);
+  check(navFocus === 'modesBtn' && opened && closed, 'Menus work with arrow keys, Enter and Esc', JSON.stringify({navFocus, opened, closed}));
 
   // Flooded Crypt tide hint
   await startRealm(4); await sleep(300);

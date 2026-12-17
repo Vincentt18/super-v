@@ -3,6 +3,9 @@
 assets/super-v.png
 assets/super-v-classic.png
 
+# Upload builds (npm run package)
+dist/
+
 # OS and editor files
 .DS_Store
 Thumbs.db

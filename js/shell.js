@@ -28,7 +28,8 @@ window.createSuperVShell=function(s){
  function updateInstallBtn(){$('#installBtn').hidden=isStandalone()||!/^https?:$/.test(location.protocol)||!(installPrompt||isIOS)}
  addEventListener('beforeinstallprompt',e=>{e.preventDefault();installPrompt=e;updateInstallBtn()});
  addEventListener('appinstalled',()=>{installPrompt=null;updateInstallBtn();s.toast('INSTALLED · Super V now plays offline',true)});
- $('#installBtn').onclick=async()=>{if(installPrompt){const prompt=installPrompt;installPrompt=null;prompt.prompt();try{await prompt.userChoice}catch(e){}updateInstallBtn()}else if(isIOS)s.panel('install')};
+ // browsers only allow the install prompt after a real click or tap (not a controller button), so keep the offer if it is refused
+ $('#installBtn').onclick=async()=>{if(installPrompt){const prompt=installPrompt;try{await prompt.prompt()}catch(e){s.toast('Click or tap Install to add Super V to this device');return}installPrompt=null;try{await prompt.userChoice}catch(e){}updateInstallBtn()}else if(isIOS)s.panel('install')};
  updateInstallBtn();
  return {isTouch,wantsLandscape(){return isTouch&&portraitMQ.matches&&!allowPortrait()},enterLandscape,checkRotate};
 };

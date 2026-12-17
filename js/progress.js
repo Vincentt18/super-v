@@ -38,8 +38,8 @@ window.createSuperVProgress=function(s){
  ];
  const stats=Object.assign(Object.fromEntries(STATS.map(([k])=>[k,0])),s.store.get('stats',{}));
  const unlocked=s.store.get('achievements',{});
- let dirty=false;
- function flush(){if(dirty){s.store.set('stats',stats);dirty=false}}
+ let dirty=false,frozen=false;
+ function flush(){if(dirty&&!frozen){s.store.set('stats',stats);dirty=false}}
  setInterval(flush,5000);addEventListener('pagehide',flush);document.addEventListener('visibilitychange',()=>{if(document.hidden)flush()});
  function rewardFor(id){const r=CAPES.find(c=>c.need===id)||AURAS.find(c=>c.need===id);return r?r.name+(CAPES.includes(r)?' cape':' aura'):''}
  function unlock(id){if(unlocked[id])return;const a=ACHIEVEMENTS.find(x=>x.id===id);if(!a)return;unlocked[id]=Date.now();s.store.set('achievements',unlocked);s.onUnlock(a,rewardFor(id))}
@@ -76,5 +76,5 @@ window.createSuperVProgress=function(s){
   const list=ACHIEVEMENTS.map(a=>`<div class="achievement${unlocked[a.id]?' got':''}"><i aria-hidden="true">${unlocked[a.id]?'★':'☆'}</i><span><strong>${a.name}</strong><small>${a.desc}</small></span></div>`).join('');
   return `<div class="panel-head"><div><div class="eyebrow">Your legend so far</div><h2>RECORDS</h2></div><button class="close" data-close>✕</button></div>${rows}<h3 class="records-sub">Achievements · ${done} / ${ACHIEVEMENTS.length}</h3><div class="achievement-list">${list}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn primary" data-open-wardrobe>WARDROBE</button><button class="btn" data-close>DONE</button></div>`
  }
- return {add,unlock,realmCleared,flush,panelHTML,wardrobeHTML,look,wear,ACHIEVEMENTS,isUnlocked:id=>!!unlocked[id]};
+ return {add,unlock,realmCleared,flush,panelHTML,wardrobeHTML,look,wear,ACHIEVEMENTS,isUnlocked:id=>!!unlocked[id],stats:()=>Object.assign({},stats),freeze:()=>{frozen=true},unlockedCount:()=>ACHIEVEMENTS.filter(a=>unlocked[a.id]).length};
 };

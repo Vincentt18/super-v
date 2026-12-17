@@ -17,8 +17,9 @@ window.createSuperVAudio=function(s){
   if(s.settings.music&&!musicTimer)startMusic()
  }
  function tone(freq,dur=.1,type='sine',vol=.12,slide=0){if(!s.settings.sound)return;wake();const o=audioCtx.createOscillator(),g=audioCtx.createGain();o.type=type;o.frequency.setValueAtTime(freq,audioCtx.currentTime);if(slide)o.frequency.exponentialRampToValueAtTime(Math.max(20,freq+slide),audioCtx.currentTime+dur);g.gain.setValueAtTime(vol,audioCtx.currentTime);g.gain.exponentialRampToValueAtTime(.001,audioCtx.currentTime+dur);o.connect(g);g.connect(master);o.start();o.stop(audioCtx.currentTime+dur)}
- const SOUNDS={jump:[420,.11,'square',.08,180],slash:[250,.12,'sawtooth',.09,440],bolt:[360,.18,'triangle',.1,700],dash:[120,.17,'sawtooth',.1,560],coin:[760,.09,'sine',.08,380],stomp:[180,.12,'square',.1,-70],power:[510,.3,'sine',.1,600],hit:[140,.2,'sawtooth',.12,-80],death:[230,.42,'triangle',.12,-180],boss:[90,.45,'sawtooth',.15,-45],win:[520,.55,'triangle',.1,500],fall:[95,.24,'square',.1,-35],crumble:[130,.2,'sawtooth',.09,-75],checkpoint:[620,.3,'sine',.08,250],formEnd:[330,.24,'triangle',.08,-100],phase:[145,.5,'sawtooth',.1,280],tide:[70,.9,'sine',.14,40],achievement:[660,.45,'triangle',.1,660]};
- function sfx(name){const a=SOUNDS[name];if(a)tone(...a)}
+ const SOUNDS={jump:[420,.11,'square',.08,180],slash:[250,.12,'sawtooth',.09,440],bolt:[360,.18,'triangle',.1,700],dash:[120,.17,'sawtooth',.1,560],coin:[760,.09,'sine',.08,380],stomp:[180,.12,'square',.1,-70],power:[510,.3,'sine',.1,600],hit:[140,.2,'sawtooth',.12,-80],death:[230,.42,'triangle',.12,-180],boss:[90,.45,'sawtooth',.15,-45],win:[520,.55,'triangle',.1,500],fall:[95,.24,'square',.1,-35],crumble:[130,.2,'sawtooth',.09,-75],checkpoint:[620,.3,'sine',.08,250],formEnd:[330,.24,'triangle',.08,-100],phase:[145,.5,'sawtooth',.1,280],tide:[70,.9,'sine',.14,40],achievement:[660,.45,'triangle',.1,660],land:[85,.09,'sine',.11,-35]};
+ // pitch > 1 raises the sound (used for coin and stomp chains)
+ function sfx(name,pitch=1){const a=SOUNDS[name];if(a)tone(a[0]*pitch,a[1],a[2],a[3],a[4]*pitch)}
  // Music: an original slowed-phonk loop (distorted 808, clap, hats, pitched cowbell with reverb), sequenced ahead of time for tight timing.
  const PHONK={bpm:100,root:369.99,bass:92.5,realmKeys:[0,-2,-5,2,-3],
   bassBars:[0,0,-4,-2],

@@ -1,5 +1,5 @@
 window.createSuperVRenderer=function(s){
- const {C,ctx}=s;
+ const {C}=s;let ctx=s.ctx,spriteOverride=null;
  const clamp=(v,a,b)=>Math.max(a,Math.min(b,v));
  function inCamera(x,w=0){return x+w>=s.camera.x-32&&x<=s.camera.x+C.W+32}
  function roundRect(x,y,w,h,r,fill,stroke){ctx.beginPath();ctx.roundRect(x,y,w,h,r);if(fill){ctx.fillStyle=fill;ctx.fill()}if(stroke){ctx.strokeStyle=stroke;ctx.stroke()}}
@@ -80,7 +80,7 @@ window.createSuperVRenderer=function(s){
  }
  const LOOK={cape:'#171522',trim:'#33283e',flame:'#8b35d8',glow:'#bd63ff',slash:'#e3c9ff',slashGlow:'#a78bfa'};
  function drawPlayer(){
-  const {player,worldFrame}=s,p=player,L=s.look||LOOK;if(p.dead&&!p.respawnPending)return;
+  const p=spriteOverride||s.player,worldFrame=spriteOverride?spriteOverride.frame:s.worldFrame,L=s.look||LOOK;if(p.dead&&!p.respawnPending)return;
   ctx.save();if(p.respawnPending){ctx.globalAlpha=clamp(p.deathTimer/.4,0,1);ctx.filter='hue-rotate(245deg) saturate(1.7)'}else if(p.invuln>0&&Math.floor(worldFrame/3)%2)ctx.globalAlpha=.48;
   const cx=p.x+p.w/2,run=Math.abs(p.vx)>30&&p.onGround,step=run?Math.sin(p.anim)*2:0,tail=run?Math.sin(p.anim)*3:Math.sin(worldFrame*.035)*1.3,flame=Math.sin(worldFrame*.3)*1.5;
   ctx.translate(cx,p.y+p.h);ctx.scale(p.face*p.squashX,p.squashY);ctx.translate(0,-p.h);
@@ -99,12 +99,20 @@ window.createSuperVRenderer=function(s){
   if(p.slash>0){ctx.strokeStyle=L.slash;ctx.lineWidth=3;ctx.shadowColor=L.slashGlow;ctx.shadowBlur=12;ctx.beginPath();ctx.arc(4,14,21,-1.15,.85);ctx.stroke();ctx.shadowBlur=0}
   ctx.restore();
  }
- function drawProjectile(p){if(!inCamera(p.x,8))return;ctx.save();ctx.fillStyle=p.team==='enemy'?'#ff7189':'#bd91ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.beginPath();ctx.arc(p.x,p.y,p.type==='arrow'?3:4,0,7);ctx.fill();ctx.restore()}
+ // Draws Super V anywhere (result portraits, the ending): o = {x, y (feet), scale, face, frame, pose: idle|run|slash}
+ function drawSprite(target,o){const saved=ctx;ctx=target;spriteOverride={x:o.x-7.5,y:o.y-29,w:15,h:29,vx:o.pose==='run'?100:0,vy:0,face:o.face||1,onGround:true,anim:o.frame*.2,invuln:0,form:0,dash:0,slash:o.pose==='slash'?.1:0,squashX:1,squashY:1,dead:false,respawnPending:false,frame:o.frame};
+  target.save();target.translate(o.x,o.y);target.scale(o.scale,o.scale);target.translate(-o.x,-o.y);try{drawPlayer()}finally{target.restore();ctx=saved;spriteOverride=null}}
+ // Enemy shots are diamonds and the player's bolts are round, so they differ by shape, not only colour
+ function drawProjectile(p){if(!inCamera(p.x,8))return;ctx.save();const enemy=p.team==='enemy',hc=s.contrast;ctx.fillStyle=enemy?(hc?'#ffe14d':'#ff7189'):'#bd91ff';ctx.shadowColor=ctx.fillStyle;ctx.shadowBlur=10;ctx.beginPath();
+  if(enemy){const r=p.type==='arrow'?4:5;ctx.moveTo(p.x,p.y-r);ctx.lineTo(p.x+r,p.y);ctx.lineTo(p.x,p.y+r);ctx.lineTo(p.x-r,p.y);ctx.closePath()}else ctx.arc(p.x,p.y,4,0,7);
+  ctx.fill();if(enemy&&hc){ctx.shadowBlur=0;ctx.strokeStyle='#120a00';ctx.lineWidth=1.5;ctx.stroke()}ctx.restore()}
  function drawWater(t){
   const {camera,worldFrame,level}=s,top=t.y,x0=camera.x-10,w=C.W+20;if(top>level.floor+40)return;
   const g=ctx.createLinearGradient(0,top,0,top+80);g.addColorStop(0,'#3fd2d866');g.addColorStop(1,'#0a3b4daa');ctx.fillStyle=g;ctx.fillRect(x0,top,w,level.floor+100-top);
-  ctx.strokeStyle=t.warning?'#ff9fb0':'#9ff4f2';ctx.lineWidth=2;ctx.globalAlpha=.85;ctx.beginPath();
-  for(let x=Math.floor(x0/8)*8;x<=x0+w;x+=8){const y=top+Math.sin(x*.05+worldFrame*.08)*2.2;x===Math.floor(x0/8)*8?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.globalAlpha=1;
+  ctx.strokeStyle=t.warning?(s.contrast?'#ffe14d':'#ff9fb0'):'#9ff4f2';ctx.lineWidth=t.warning?3:2;ctx.setLineDash(t.warning?[6,4]:[]);ctx.globalAlpha=.85;ctx.beginPath();
+  for(let x=Math.floor(x0/8)*8;x<=x0+w;x+=8){const y=top+Math.sin(x*.05+worldFrame*.08)*2.2;x===Math.floor(x0/8)*8?ctx.moveTo(x,y):ctx.lineTo(x,y)}ctx.stroke();ctx.setLineDash([]);ctx.globalAlpha=1;
+  // warning by shape too: pulsing ▲ markers on the high-water line (a gentle pulse, not a hard blink)
+  if(t.warning){ctx.globalAlpha=.6+.4*Math.sin(worldFrame*.2);ctx.fillStyle=s.contrast?'#ffe14d':'#ffc2cc';for(let x=Math.floor(x0/96)*96+36;x<x0+w;x+=96){ctx.beginPath();ctx.moveTo(x,t.high-12);ctx.lineTo(x+6,t.high-2);ctx.lineTo(x-6,t.high-2);ctx.fill();ctx.fillStyle='#1a0d10';ctx.fillRect(x-.5,t.high-9,1.5,4);ctx.fillRect(x-.5,t.high-4,1.5,1.5);ctx.fillStyle=s.contrast?'#ffe14d':'#ffc2cc'}ctx.globalAlpha=1}
   // high-water mark on the walls, so players can see how far the tide will rise
   ctx.fillStyle='#9ff4f255';for(let x=Math.floor(x0/48)*48;x<x0+w;x+=48)ctx.fillRect(x,t.high-1,22,2)}
  function drawLevel(){
@@ -116,7 +124,7 @@ window.createSuperVRenderer=function(s){
   ctx.save();ctx.translate(level.runeX,level.runeBaseY-18);const runeScale=1+runePulse*.32;ctx.scale(runeScale,runeScale);ctx.shadowBlur=10+runePulse*18;ctx.shadowColor='#a78bfa';ctx.fillStyle=level.checkpointActive?'#d8c8ff':'#8b5cf6';ctx.fillRect(-6,-13,12,22);ctx.fillStyle='#191322';ctx.fillRect(-3,-8,6,9);ctx.fillStyle='#e2d5ff';ctx.fillRect(-1,-6,2,5);ctx.restore();
   if(level.vertical){ctx.save();ctx.translate(level.goalX,level.goalY);ctx.shadowColor=level.spireChase&&level.spireChase.active?'#ffe5bd':'#c4b5fd';ctx.shadowBlur=16;ctx.strokeStyle='#d9c8ff';ctx.lineWidth=2;ctx.strokeRect(-10,-19,20,38);ctx.fillStyle='#8b5cf6';ctx.beginPath();ctx.arc(0,0,4+Math.sin(worldFrame*.12)*1.5,0,Math.PI*2);ctx.fill();ctx.restore()}
   if(level.spireChase&&level.spireChase.active){const chase=level.spireChase;const voidGlow=ctx.createLinearGradient(0,chase.voidY,0,chase.voidY+52);voidGlow.addColorStop(0,'#ff577955');voidGlow.addColorStop(1,'#300b2455');ctx.fillStyle=voidGlow;ctx.fillRect(0,chase.voidY,level.width,level.floor+320-chase.voidY);ctx.fillStyle='#ff8690';ctx.globalAlpha=.7;ctx.fillRect(0,chase.voidY,level.width,2);ctx.globalAlpha=1}
-  hazards.forEach(h=>{if(!inCamera(h.x,h.w||0))return;if(h.type==='spikes'){const baseY=h.y+h.h;ctx.fillStyle='#d5cced';for(let x=h.x;x<h.x+h.w;x+=10){ctx.beginPath();ctx.moveTo(x,baseY);ctx.lineTo(x+5,baseY-9);ctx.lineTo(x+10,baseY);ctx.fill()}ctx.fillStyle='#fa7a86';ctx.fillRect(h.x,baseY-2,h.w,2)}});
+  hazards.forEach(h=>{if(!inCamera(h.x,h.w||0))return;if(h.type==='spikes'){const baseY=h.y+h.h,hc=s.contrast;ctx.fillStyle=hc?'#ffffff':'#d5cced';ctx.strokeStyle='#14101c';ctx.lineWidth=1;for(let x=h.x;x<h.x+h.w;x+=10){ctx.beginPath();ctx.moveTo(x,baseY);ctx.lineTo(x+5,baseY-9);ctx.lineTo(x+10,baseY);ctx.fill();if(hc)ctx.stroke()}ctx.fillStyle='#fa7a86';ctx.fillRect(h.x,baseY-2,h.w,2)}});
   hazards.forEach(h=>{if(h.type!=='blade'||!inCamera(h.anchorX))return;ctx.save();ctx.strokeStyle='#9181a4';ctx.lineWidth=2;ctx.beginPath();ctx.moveTo(h.anchorX,h.anchorY);ctx.lineTo(h.cx||h.anchorX,h.cy||h.anchorY+h.length);ctx.stroke();ctx.translate(h.cx||h.anchorX,h.cy||h.anchorY+h.length);ctx.rotate(h.angle||0);ctx.fillStyle='#d7cfeb';ctx.shadowColor='#ae8fff';ctx.shadowBlur=7;ctx.beginPath();ctx.moveTo(-5,-9);ctx.lineTo(5,-9);ctx.lineTo(3,8);ctx.lineTo(0,12);ctx.lineTo(-3,8);ctx.closePath();ctx.fill();ctx.restore()});
   hazards.forEach(h=>{if(h.type!=='falling'||!inCamera(h.x,h.w))return;ctx.fillStyle=h.triggered?'#70556c':'#352c43';ctx.fillRect(h.x,h.y,h.w,h.h);ctx.strokeStyle='#d69bb2';ctx.strokeRect(h.x+.5,h.y+.5,h.w-1,h.h-1);ctx.fillStyle='#b9a2c6';ctx.fillRect(h.x+4,h.y+5,3,3);ctx.fillRect(h.x+12,h.y+12,4,3)});
   items.forEach(it=>{const distance=Math.hypot(player.x+player.w/2-it.x,player.y+player.h/2-it.y);if(it.got||!inCamera(it.x,8)||it.hidden&&distance>120)return;const bob=Math.sin(worldFrame*.06+it.x)*2;ctx.save();ctx.translate(it.x,it.y+bob);
@@ -126,5 +134,5 @@ window.createSuperVRenderer=function(s){
   });
   enemies.forEach(drawEnemy);if(boss)drawBoss();drawPlayer();projectiles.forEach(drawProjectile);if(level.tide)drawWater(level.tide);ctx.restore();
  }
- return {drawLevel,drawWater,drawEnemy,drawBoss,drawPlayer,drawProjectile,inCamera};
+ return {drawLevel,drawWater,drawEnemy,drawBoss,drawPlayer,drawProjectile,drawSprite,inCamera};
 };

@@ -9,14 +9,14 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 ## Features
 
 - **Five hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle, the vertical Veil Spire and the Flooded Crypt. Each has its own mechanic (swinging blades, mana-draining fog, crumbling floors, crosswinds and a rising tide), introduced on its own and then combined with the others, with two checkpoint runes per realm.
-- **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap, and keep a daily streak going), Boss Rush (the Shadow Knight, then his faster Ascended form), and Time Attack against a ghost of your best run.
+- **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap, and keep a daily streak going), Boss Rush (the three guardians, then the Shadow Knight and his faster Ascended form: five fights in a row), and Time Attack against a ghost of your best run.
 - **A two-phase boss** whose attacks are each signalled before they land, and a **guardian** at the end of the Dungeon, the Forest and the Crypt that uses a few of his attacks.
 - **Enemies that react:** soldiers stop with a ❗ and an alert sound when they spot you, then charge; wisps shake, then dive at you when you pass beneath. Guardians announce themselves by name and pause a beat before their first attack.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
 - **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm (the secret realm gets its own slower, darker variant with a low drone). It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
-- **Soul Shop** (Level Select or Settings): spend souls on extra starting lives and permanent story upgrades: Deep Well (+10 max mana, two levels), Quick Shadow (dash recharges 0.1 s faster, two levels) and Iron Heart (+1 heart). You collect souls in realms, each cleared realm turns its score into more (one per 1,000 points), and medals pay souls too.
-- **Realm medals:** three per realm (no hit, all souls, par time), shown in Level Select. Each pays 5 souls the first time. The title screen shows your medal count, and all 18 earn the Medal Master achievement and the Starlight cape.
-- **Records and Wardrobe:** story and mode stats, 17 achievements, and cape and aura colours that achievements unlock.
+- **Soul Shop** (Level Select or Settings): spend souls on extra starting lives and permanent story upgrades: Deep Well (+10 max mana, two levels), Quick Shadow (dash recharges 0.1 s faster, two levels) and Iron Heart (+1 heart). You collect souls in realms, each cleared realm turns its score into more (one per 1,000 points), and medals pay souls too. Once the upgrades are bought, souls buy cosmetic dash trails (Gilded, Ember, Frost and Prism).
+- **Realm medals:** three per realm (no hit, all souls, par time), shown in Level Select, with a separate set for hard mode. Each pays 5 souls the first time. During a story run the HUD shows the realm's souls against its total and a par countdown that turns grey (PAR MISSED) once par is missed. The title screen shows your medal count, and all 18 earn the Medal Master achievement and the Starlight cape.
+- **Records and Wardrobe:** story and mode stats (including stomps, guardians beaten, souls spent and medals), 17 achievements, and cape and aura colours that achievements unlock.
 - **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
 - **Hard mode** unlocks after you clear every realm: each realm is remixed with extra enemies, spikes and blades, and the Shadow Knight learns a new quake attack.
 - **A secret realm** for players who find all five hidden stars.
@@ -64,10 +64,11 @@ GitHub runs the tests automatically on every push (see the Actions tab; the work
 npm test
 ```
 
-This runs two sets of tests:
+This runs three sets of tests:
 
 - **Unit tests** (`tests/unit.test.mjs`, under a second; `npm run test:unit` runs only these): save codes, Daily seeds and streaks across month, year and leap-day boundaries, records and achievements, the playtest report, tide timing, and checks that every realm map is well formed.
 - **Smoke test** (`tests/smoke.mjs`): it serves the game locally and plays it in headless Chrome at desktop, phone-landscape and phone-portrait sizes. It checks that every realm starts with no errors, that the HUD doesn't overlap or change size, that the settings panel fits, that key remapping, volume settings, game modes and records work, and that the install files and offline mode work.
+- **Gameplay checks** (`tests/gameplay.mjs`, about two minutes; `npm run test:gameplay` runs only these): it plays the real game in headless Chrome and fast-forwards through it to check what each realm contains, guardian fights, enemy reactions, runes, medals (normal and hard), the HUD medal trackers, Soul Shop upgrades and trails, Boss Rush's five fights, and the new stats.
 
 ## Project layout
 
@@ -102,7 +103,8 @@ favicon.svg         Browser tab icon
 manifest.webmanifest  Install details for phones (name, icons, orientation)
 sw.js               Offline support; bump CACHE when files change
 tests/unit.test.mjs Fast unit tests (npm run test:unit)
-tests/smoke.mjs     Browser smoke test (npm test runs both)
+tests/smoke.mjs     Browser smoke test
+tests/gameplay.mjs  Browser gameplay checks (npm test runs all three)
 ```
 
 To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game/levels.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only; `s` is a calm soldier that never charges), `o` soul, `*` hidden star, `R` checkpoint rune (any number, in route order), `>` / `<` crosswind blowing right / left (4 × 2.5 tiles from that tile), `G` goal. A realm can have a `guardian` (title, hp, cool, patterns, hue); see the first realm.
@@ -115,6 +117,14 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.10.0 — 2026-12-18
+- HUD medal trackers in story mode: the soul count shows this realm's souls against its total and ticks green when you have them all; a par countdown under the health and mana bars shows the time left to beat par, and turns grey (PAR MISSED) once it's gone or if Assist is on.
+- Hard-mode medals: hard clears fill their own set of three medals per realm, with a par 15% looser. Level Select shows a HARD row once hard mode is unlocked, and the title screen counts them. Medal Master still needs the 18 normal medals.
+- Boss Rush is now five fights: the Gate, Thorn and Drowned Wardens, then the Shadow Knight and the Ascended Knight. Each win gives back one point of health. Its best time is kept separately, so records from the old two-knight Boss Rush don't carry over.
+- Dash trails in the Soul Shop: cosmetic colours for your dash (Gilded, Ember and Frost for 30 souls, Prism for 60), so souls keep a use after the upgrades are maxed.
+- Records adds enemies stomped, guardians defeated, souls spent, and realm and hard medals.
+- The gameplay checks now run in CI with the other tests (`tests/gameplay.mjs`).
 
 ### v1.9.0 — 2026-12-17
 - Soul Shop upgrades, kept forever and used in story mode only (Daily, Boss Rush and Time Attack stay even): Deep Well +10 max mana (20, then 40 souls), Quick Shadow dash recharge 0.1 s faster (25, then 50) and Iron Heart +1 heart (60).

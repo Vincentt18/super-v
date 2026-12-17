@@ -13,7 +13,7 @@ if(settings.left){document.body.classList.add('left-handed');$('#landscapeTouch'
 // Loading screen, landscape on phones, install button (js/shell.js)
 const shell=window.createSuperVShell({$,store:safeStore,settings,get view(){return view},get gsapOK(){return gsapOK},pauseGame,resumeGame,audioWake,panel,toast});
 // Stats and achievements (js/progress.js), game modes (js/modes.js)
-const progress=window.createSuperVProgress({store:safeStore,realmCount:levelDefs.length,formatTime:formatRunTime,onUnlock(a,reward){toast('ACHIEVEMENT · '+a.name.toUpperCase()+(reward?' · '+reward+' unlocked':''),true);sfx('achievement');if(a.id==='star_seeker'){safeStore.set('secretOpen',true);setTimeout(()=>toast('A HIDDEN DOOR OPENS · find it in Level Select',true),2800)}lookColors=progress.look()}});
+const progress=window.createSuperVProgress({store:safeStore,realmCount:levelDefs.length,formatTime:formatRunTime,medals:medalCount,onUnlock(a,reward){toast('ACHIEVEMENT · '+a.name.toUpperCase()+(reward?' · '+reward+' unlocked':''),true);sfx('achievement');if(a.id==='star_seeker'){safeStore.set('secretOpen',true);setTimeout(()=>toast('A HIDDEN DOOR OPENS · find it in Level Select',true),2800)}lookColors=progress.look()}});
 lookColors=progress.look();
 const modes=window.createSuperVModes({store:safeStore,realms:levelDefs,formatTime:formatRunTime});
 // Controller and arrow-key menus (js/menu-nav.js), ending and credits (js/ending.js)

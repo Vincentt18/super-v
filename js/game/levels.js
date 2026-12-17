@@ -83,10 +83,10 @@ function nextLevel(){
  const result=realmGrade();if(!levelAssisted)progress.realmCleared({index:levelIndex,grade:result.grade,hard:level.hard,time:levelElapsed,damage:levelDamage,voidCaught:levelVoidCaught,mode:'story'});playtest.clear(levelIndex,levelElapsed);score(assistOn('timer')?0:Math.max(0,Math.floor(levelTime))*10);
  // this realm's score becomes souls for the Soul Shop: one per 1,000 points
  const scoreSouls=Math.floor(Math.max(0,scoreValue-checkpointScore)/1000);souls+=scoreSouls;
- // medals: earned in any unassisted story clear, normal or hard; each new one pays souls once
- const medalKey='medals'+(levelIndex+1),medals=safeStore.get(medalKey,{}),newMedals=[];
- if(!levelAssisted){const got={untouched:levelDamage===0,souls:levelCoinCount>=level.coinTotal,par:levelElapsed<=level.par};for(const m of MEDALS)if(got[m.id]&&!medals[m.id]){medals[m.id]=true;newMedals.push(m.name);souls+=MEDAL_SOULS}if(newMedals.length){safeStore.set(medalKey,medals);if(medalCount()>=MEDAL_TOTAL)progress.unlock('medal_master')}}
- const medalNote=newMedals.length?` · New medal${newMedals.length>1?'s':''}: ${newMedals.join(', ')} (+${newMedals.length*MEDAL_SOULS} souls)`:'';
+ // medals: earned in any unassisted story clear; hard clears fill a separate set. Each new one pays souls once
+ const key=medalKey(levelIndex+1,level.hard),medals=safeStore.get(key,{}),newMedals=[];
+ if(!levelAssisted){const got={untouched:levelDamage===0,souls:levelCoinCount>=level.coinTotal,par:levelElapsed<=parTime(level,level.hard)};for(const m of MEDALS)if(got[m.id]&&!medals[m.id]){medals[m.id]=true;newMedals.push(m.name);souls+=MEDAL_SOULS}if(newMedals.length){safeStore.set(key,medals);if(medalCount()>=MEDAL_TOTAL)progress.unlock('medal_master')}}
+ const medalNote=newMedals.length?` · New ${level.hard?'hard ':''}medal${newMedals.length>1?'s':''}: ${newMedals.join(', ')} (+${newMedals.length*MEDAL_SOULS} souls)`:'';
  const resultNote=medalNote+(scoreSouls?` · +${scoreSouls} soul${scoreSouls>1?'s':''} from score`:'')+(levelAssisted?' · Assist on: records not saved.':'');
  saveRunProgress();
  if(levelIndex===SECRET){if(!levelAssisted)progress.unlock('void_walker');renderGrade(result);showResult('VOID CONQUERED',`The sanctum falls silent · ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}. Every shadow answers to you now.${resultNote}`,true);sfx('win');return}
@@ -128,7 +128,12 @@ function recordGhost(){if(mode.type!=='timeattack')return;const index=Math.floor
 function drawGhost(){if(!ghost||mode.type!=='timeattack'||view==='title')return;const f=ghost.frames,i=Math.min(Math.floor(levelElapsed*30),f.length/3-1)*3;if(i<0)return;
  const x=f[i]-camera.x+player.w/2,y=f[i+1]-camera.y,face=f[i+2]||1;ctx.save();ctx.globalAlpha=.4;ctx.fillStyle='#c4b5fd';ctx.shadowColor='#a78bfa';ctx.shadowBlur=10;ctx.translate(x,y);
  ctx.save();ctx.scale(face,1);ctx.fillRect(-6,9,12,13);ctx.fillRect(-5,-2,10,10);ctx.fillRect(-6,22,5,7);ctx.fillRect(1,22,5,7);ctx.restore();ctx.globalAlpha=.75;ctx.font='bold 7px sans-serif';ctx.textAlign='center';ctx.fillText('GHOST',0,-6);ctx.restore()}
-function setupBossRush(){enemies=[];hazards=[];items=[];player.x=level.arenaX-290;player.y=level.floor-player.h;level.checkpoint=player.x;level.checkpointY=level.floor-player.h;level.checkpointActive=true;level.goal=level.width+200;camera.x=clamp(player.x-170,0,Math.max(0,level.width-C.W))}
-function bossRushNext(){if(mode.round===1){mode.round=2;mode.nextBossIn=1.6;toast('THE KNIGHT RISES AGAIN',true)}else finishMode()}
+// Boss Rush: the three guardians, then the knight and his ascended form, all in the castle arena
+const RUSH_FOES=[0,1,4].map(i=>({...levelDefs[i].guardian,mini:true})).concat([{hp:12,cool:1.25},{hp:20,cool:.8,pace:.8,title:'ASCENDED KNIGHT',quake:true}]);
+function rushFoe(round){const f=RUSH_FOES[round-1];return f.title||'SHADOW KNIGHT'}
+function spawnRushFoe(){boss=makeBoss(RUSH_FOES[mode.round-1]);sfx('phase');shake=6;if(!boss.mini)toast(boss.title+' · Fight '+mode.round+' of '+RUSH_FOES.length,true)}
+function setupBossRush(){enemies=[];hazards=[];items=[];boss=makeBoss(RUSH_FOES[0]);player.x=level.arenaX-290;player.y=level.floor-player.h;level.checkpoint=player.x;level.checkpointY=level.floor-player.h;level.checkpointActive=true;level.goal=level.width+200;camera.x=clamp(player.x-170,0,Math.max(0,level.width-C.W))}
+// between fights you get one point of health back, never a life
+function bossRushNext(){if(mode.round<RUSH_FOES.length){mode.round++;mode.nextBossIn=1.6;player.health=Math.min(maxHealth(),player.health+1);toast(mode.round===RUSH_FOES.length?'THE KNIGHT RISES AGAIN':'NEXT · '+rushFoe(mode.round),true)}else finishMode()}
 // Camera
 const camera={x:0,y:0};function updateCamera(dt){const ease=1-Math.pow(.0005,dt),target=clamp(player.x-170+player.face*24,0,Math.max(0,level.width-C.W));camera.x=lerp(camera.x,target,ease);if(level.vertical){const topY=level.spireChase&&level.spireChase.active?-60:0,targetY=clamp(player.y+player.h/2-C.H*.55,topY,Math.max(0,level.height-C.H));camera.y=lerp(camera.y,targetY,ease)}else camera.y=lerp(camera.y,0,ease)}

@@ -20,8 +20,8 @@ window.createSuperVProgress=function(s){
   {id:'void_walker',name:'Void Walker',desc:'Conquer the secret realm.'},
   {id:'medal_master',name:'Medal Master',desc:'Earn all 18 realm medals.'}
  ];
- const STATS=[['souls','Souls collected'],['enemies','Enemies defeated'],['bosses','Bosses defeated'],['realms','Story realms cleared'],['deaths','Lives lost'],['jumps','Jumps'],['dashes','Shadow dashes'],['playTime','Time played'],['dailies','Dailies completed'],['timeAttacks','Time Attack runs'],['bossRushes','Boss Rush clears']];
- const STORY_STATS=['realms','souls','enemies','bosses','deaths','jumps','dashes','playTime'];
+ const STATS=[['souls','Souls collected'],['enemies','Enemies defeated'],['bosses','Bosses defeated'],['guardians','Guardians defeated'],['stomps','Enemies stomped'],['soulsSpent','Souls spent'],['realms','Story realms cleared'],['deaths','Lives lost'],['jumps','Jumps'],['dashes','Shadow dashes'],['playTime','Time played'],['dailies','Dailies completed'],['timeAttacks','Time Attack runs'],['bossRushes','Boss Rush clears']];
+ const STORY_STATS=['realms','souls','soulsSpent','enemies','stomps','guardians','bosses','deaths','jumps','dashes','playTime'];
  // Wardrobe: cape and aura colours, unlocked by achievements
  const CAPES=[
   {id:'shadow',name:'Shadow',cape:'#171522',trim:'#33283e'},
@@ -75,8 +75,8 @@ window.createSuperVProgress=function(s){
   flush();
   const done=ACHIEVEMENTS.filter(a=>unlocked[a.id]).length;
   const label=Object.fromEntries(STATS),cell=(value,text)=>`<div class="stat"><b>${value}</b><span>${text}</span></div>`,num=k=>cell(k==='playTime'?formatPlayTime(stats[k]):Math.floor(stats[k]||0),label[k]);
-  const rush=s.store.get('bossRushBest',null),daily=s.store.get('daily',{});let taCount=0;for(let i=1;i<=s.realmCount;i++)if(s.store.get('taBest'+i,null)!==null)taCount++;
-  const rows=`<h3 class="records-sub">Story</h3><div class="stat-grid">${STORY_STATS.map(num).join('')}${cell(starsFound()+' / '+s.realmCount,'Hidden stars')}</div><h3 class="records-sub">Game modes</h3><div class="stat-grid">${num('dailies')}${cell(daily.date&&daily.best!=null?s.formatTime(daily.best):'—','Last daily best ('+(daily.date||'none')+')')}${num('bossRushes')}${cell(rush===null?'—':s.formatTime(rush),'Best Boss Rush')}${num('timeAttacks')}${cell(taCount+' / '+s.realmCount,'Realms with a ghost')}</div>`;
+  const rush=s.store.get('gauntletBest',null),daily=s.store.get('daily',{});let taCount=0;for(let i=1;i<=s.realmCount;i++)if(s.store.get('taBest'+i,null)!==null)taCount++;
+  const rows=`<h3 class="records-sub">Story</h3><div class="stat-grid">${STORY_STATS.map(num).join('')}${cell(starsFound()+' / '+s.realmCount,'Hidden stars')}${s.medals?cell(s.medals(false)+' / 18','Realm medals')+(s.store.get('hardUnlocked',false)?cell(s.medals(true)+' / 18','Hard medals'):''):''}</div><h3 class="records-sub">Game modes</h3><div class="stat-grid">${num('dailies')}${cell(daily.date&&daily.best!=null?s.formatTime(daily.best):'—','Last daily best ('+(daily.date||'none')+')')}${num('bossRushes')}${cell(rush===null?'—':s.formatTime(rush),'Best Boss Rush')}${num('timeAttacks')}${cell(taCount+' / '+s.realmCount,'Realms with a ghost')}</div>`;
   const list=ACHIEVEMENTS.map(a=>`<div class="achievement${unlocked[a.id]?' got':''}"><i aria-hidden="true">${unlocked[a.id]?'★':'☆'}</i><span><strong>${a.name}</strong><small>${a.desc}</small></span></div>`).join('');
   return `<div class="panel-head"><div><div class="eyebrow">Your legend so far</div><h2>RECORDS</h2></div><button class="close" data-close>✕</button></div>${rows}<h3 class="records-sub">Achievements · ${done} / ${ACHIEVEMENTS.length}</h3><div class="achievement-list">${list}</div><div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;margin-top:14px"><button class="btn primary" data-open-wardrobe>WARDROBE</button><button class="btn" data-close>DONE</button></div>`
  }

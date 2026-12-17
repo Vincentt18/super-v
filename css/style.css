@@ -164,3 +164,9 @@ body.gfx-lite .touch-btn,body.gfx-lite .hud-box,body.gfx-lite .hud-actions butto
 .medal{border:1px solid #ffffff2e;border-radius:4px;padding:1px 5px;color:#8f82a8}
 .medal.on{color:#ffd36d;border-color:#ffd36d88}
 .medal-footer{margin-top:4px}
+.medal-done{color:#7ee0a8}.medal-done::after{content:' ✓'}
+.hud-par{font-size:10px;font-weight:800;letter-spacing:.08em;color:#f4ce69;margin-top:2px;font-variant-numeric:tabular-nums}.hud-par:empty{display:none}.hud-par.par-missed{color:#8d84a0}
+.shop-trails{display:grid;grid-template-columns:repeat(auto-fill,minmax(120px,1fr));gap:6px}.shop-trail i{display:inline-block;width:12px;height:12px;border-radius:2px;margin-right:6px;vertical-align:-1px}.shop-trail.on{border-color:#f4ce69}
+.level-medals.hard .medal{border-color:#ff8a8a55}.level-medals.hard .medal.on{background:#5c1428;color:#ffd0d8}
+.medal-tag{font-weight:800;color:#ff9aa8;letter-spacing:.08em;align-self:center}
+@media (orientation:portrait) and (max-width:900px){.medal-done::after{content:none}}

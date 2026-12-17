@@ -49,7 +49,7 @@ function updateEntities(dt){
   if(Math.abs(e.x-player.x)<28&&Math.abs(e.y-player.y)<34){
    if(e.dormant)continue;
    const touching=player.x+player.w>e.x+3&&player.x<e.x+e.w-3&&player.y+player.h>e.y+3&&player.y<e.y+e.h-2;
-   if(player.vy>80&&player.y+player.h<e.y+12&&e.type!=='crawler'){e.alive=false;progress.add('enemies');player.vy=-260;player.jumps=1;player.stompCombo++;player.squashX=.85;player.squashY=1.2;hitStop=Math.max(hitStop,.035);score(150+player.stompCombo*25);sfx('stomp',1+Math.min(player.stompCombo,6)*.12);if(player.stompCombo>1)floatText(player.x,player.y-6,'×'+player.stompCombo)}
+   if(player.vy>80&&player.y+player.h<e.y+12&&e.type!=='crawler'){e.alive=false;progress.add('enemies');progress.add('stomps');player.vy=-260;player.jumps=1;player.stompCombo++;player.squashX=.85;player.squashY=1.2;hitStop=Math.max(hitStop,.035);score(150+player.stompCombo*25);sfx('stomp',1+Math.min(player.stompCombo,6)*.12);if(player.stompCombo>1)floatText(player.x,player.y-6,'×'+player.stompCombo)}
    else if(player.dash>0){if(e.type==='crawler'||e.lastDashSerial===player.dashSerial)continue;e.lastDashSerial=player.dashSerial;e.hp--;e.hit=.14;hitStop=Math.max(hitStop,.035);if(e.hp<=0){e.alive=false;progress.add('enemies');score(120);spawnBurst(e.x,e.y+e.h/2,8,palette.violet)}}
    else if(e.type==='crawler'&&player.slash>0)continue;
    else if(touching)hurt()

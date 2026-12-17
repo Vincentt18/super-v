@@ -28,7 +28,7 @@ function update(dt){
   if(tile.timer>=.55){tile.gone=true;level.solids=level.solids.filter(r=>r!==tile);level.floorSegments=level.floorSegments.filter(r=>r!==tile);level.gaps.push({x:tile.x,w:tile.w});player.onGround=false;player.vy=1;bakeStaticLevel();sfx('crumble')}
  }
  updateEntities(dt);
- if(mode.nextBossIn>0){mode.nextBossIn-=dt;if(mode.nextBossIn<=0){boss=makeBoss({hp:20,cool:.8,pace:.8,title:'ASCENDED KNIGHT',quake:true});sfx('phase');shake=6;toast('ASCENDED KNIGHT · Faster and stronger',true)}}
+ if(mode.nextBossIn>0){mode.nextBossIn-=dt;if(mode.nextBossIn<=0)spawnRushFoe()}
  if(level.spireChase&&level.spireChase.active&&!player.dead){
   const chase=level.spireChase;chase.remaining-=dt;chase.voidY-=chase.speed*dt;
   if(chase.remaining<=0||player.y+player.h>=chase.voidY)resetSpireChase()
@@ -41,7 +41,7 @@ function update(dt){
  if(boss&&boss.dying){
   boss.deathTimer-=dt;boss.deathParticleTimer-=dt;
   if(boss.deathParticleTimer<=0&&boss.deathTimer>0){spawnBurst(boss.x+boss.w/2,level.floor-36,4,palette.violet);boss.deathParticleTimer=.07}
-  if(boss.deathTimer<=0&&boss.mini){score(1000);spawnBurst(boss.x+boss.w/2,level.floor-40,30,palette.violet);boss=null;flash=settings.reduce?.15:.4;flashColor='#ffffff';shake=Math.max(shake,6);progress.add('enemies');toast('GUARDIAN FALLS · The way is open',true)}
+  if(boss.deathTimer<=0&&boss.mini){score(1000);spawnBurst(boss.x+boss.w/2,level.floor-40,30,palette.violet);boss=null;flash=settings.reduce?.15:.4;flashColor='#ffffff';shake=Math.max(shake,6);progress.add('enemies');progress.add('guardians');if(mode.type==='bossrush')bossRushNext();else toast('GUARDIAN FALLS · The way is open',true)}
   else if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}if(mode.type==='story')safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
  }
  const reachedGoal=level.vertical?Math.abs(player.x+player.w/2-level.goalX)<20&&Math.abs(player.y+player.h/2-level.goalY)<26:player.x>level.goal;
@@ -93,7 +93,7 @@ function drawSigns(){
  ctx.restore();
 }
 function draw(){ctx.save();if(shake>0){ctx.translate(rand(-shake,shake),rand(-shake,shake));shake*=.84;if(shake<.15)shake=0}drawLevel();drawSigns();drawGhost();for(const p of particles){ctx.globalAlpha=clamp(p.life/p.max,0,1);ctx.fillStyle=p.color;if(p.text){ctx.font='bold '+p.size+'px system-ui';ctx.fillText(p.text,p.x-camera.x,p.y-camera.y)}else ctx.fillRect(p.x-camera.x,p.y-camera.y,p.size,p.size)}ctx.globalAlpha=1;
- afterimages.forEach(a=>{ctx.globalAlpha=a.life*1.7;ctx.fillStyle='#a78bfa';ctx.fillRect(a.x-camera.x,a.y-camera.y,player.w,player.h)});ctx.globalAlpha=1;
+ afterimages.forEach(a=>{ctx.globalAlpha=a.life*1.7;ctx.fillStyle=trailColor(a.life);ctx.fillRect(a.x-camera.x,a.y-camera.y,player.w,player.h)});ctx.globalAlpha=1;
  if(debug){ctx.strokeStyle='#62f8e9';ctx.lineWidth=1;ctx.strokeRect(player.x-camera.x,player.y-camera.y,player.w,player.h);enemies.forEach(e=>e.alive&&ctx.strokeRect(e.x-camera.x,e.y-camera.y,e.w,e.h));ctx.fillStyle='#fff';ctx.font='10px monospace';ctx.fillText('FPS '+fps+' · x '+Math.round(player.x)+' · entities '+(enemies.length+projectiles.length),8,258)}
  ctx.restore();
  // full-screen flash: red when hurt, white on the final boss blow

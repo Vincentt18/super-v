@@ -20,7 +20,15 @@ function manaMax(){return C.MANA_MAX+10*upgradeLevel('mana')}
 function dashCooldown(){return C.DASH_CD-.1*upgradeLevel('dash')}
 // Realm medals: three per realm, each pays MEDAL_SOULS once
 // medals earned across all six realms (five story realms and the secret one)
-function medalCount(){let n=0;for(let i=1;i<=6;i++)n+=Object.values(safeStore.get('medals'+i,{})).filter(Boolean).length;return n}
+// medals are kept per realm: 'medals1'… for normal clears and 'medalsHard1'… for hard ones, which count separately
+function medalKey(i,hard){return (hard?'medalsHard':'medals')+i}
+function medalCount(hard=false){let n=0;for(let i=1;i<=6;i++)n+=Object.values(safeStore.get(medalKey(i,hard),{})).filter(Boolean).length;return n}
+// hard layouts are longer and busier, so their par is 15% looser
+function parTime(realm,hard){return hard?Math.round(realm.par*1.15):realm.par}
+// Dash trails: cosmetic colours for the dash afterimage, bought with souls once the upgrades are done
+const TRAILS=[{id:'violet',name:'VIOLET',color:'#a78bfa',cost:0},{id:'gold',name:'GILDED',color:'#f4ce69',cost:30},{id:'ember',name:'EMBER',color:'#ff8a3d',cost:30},{id:'frost',name:'FROST',color:'#9dd8ff',cost:30},{id:'prism',name:'PRISM',color:'prism',cost:60}];
+const trails=Object.assign({owned:['violet'],wear:'violet'},safeStore.get('trails',{}));
+function trailColor(age){const t=TRAILS.find(x=>x.id===trails.wear)||TRAILS[0];return t.color==='prism'?`hsl(${(age*360+worldFrame*6)%360},90%,70%)`:t.color}
 const MEDAL_TOTAL=18,MEDALS=[{id:'untouched',name:'NO HIT',desc:'Clear without losing a heart'},{id:'souls',name:'ALL SOULS',desc:'Collect every soul in the realm'},{id:'par',name:'PAR',desc:'Beat the par time'}],MEDAL_SOULS=5;
 const HUD_DEFAULTS={size:'normal',opacity:'solid',lives:true,time:true,run:'hard',dash:true,dashText:true,height:true};
 const HUD_CHOICES={size:[['small','SMALL'],['normal','NORMAL'],['large','LARGE']],opacity:[['solid','SOLID'],['faded','FADED'],['clear','SEE-THROUGH']],run:[['hard','HARD MODE'],['always','ALWAYS'],['off','OFF']]};

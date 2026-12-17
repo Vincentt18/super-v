@@ -1,11 +1,12 @@
 {
   "name": "super-v",
-  "version": "1.9.0",
+  "version": "1.10.0",
   "private": true,
   "description": "Super V: Shadowbound, a browser platformer",
   "type": "module",
   "scripts": {
-    "test": "node --test tests/unit.test.mjs && node tests/smoke.mjs",
+    "test": "node --test tests/unit.test.mjs && node tests/smoke.mjs && node tests/gameplay.mjs",
+    "test:gameplay": "node tests/gameplay.mjs",
     "test:unit": "node --test tests/unit.test.mjs",
     "package": "node tools/package.mjs",
     "start": "npx serve ."

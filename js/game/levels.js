@@ -8,7 +8,7 @@ let level={};
 function buildLevel(index){
  levelIndex=index===SECRET?SECRET:clamp(index,0,levelDefs.length-1);const hardMode=mode.type==='story'&&settings.hard&&safeStore.get('hardUnlocked',false);
  const d=realmDef(levelIndex),map=hardMode&&d.hardMap?d.hardMap:d.map,cols=Math.max(...map.map(row=>row.length));
- level={...d,width:cols*C.TILE,height:map.length*C.TILE,hard:hardMode,solids:[],oneways:[],platforms:[],gaps:[],floorSegments:[],questionBlocks:[],crackedBlocks:[],crumbleTiles:[],fogZones:[],windZones:d.vertical?[{x:5*C.TILE,y:10*C.TILE,w:4*C.TILE,h:2.5*C.TILE,force:175},{x:18*C.TILE,y:5*C.TILE,w:4*C.TILE,h:2.5*C.TILE,force:-190}]:[],checkpoint:55,checkpointY:d.floor-player.h,checkpointActive:false,runeX:cols*C.TILE*.45,runeBaseY:d.floor,goal:cols*C.TILE-72,goalX:cols*C.TILE-60,goalY:d.floor-player.h,spireChase:null,tide:d.tide?{clock:-3,low:d.floor+30,high:d.floor-48,y:d.floor+30,state:'low',warning:false,countdown:0}:null};levelDamage=0;levelVoidCaught=false;ghostRec=[];
+ level={...d,width:cols*C.TILE,height:map.length*C.TILE,hard:hardMode,solids:[],oneways:[],platforms:[],gaps:[],floorSegments:[],questionBlocks:[],crackedBlocks:[],crumbleTiles:[],fogZones:[],windZones:[],runes:[],checkpoint:55,checkpointY:d.floor-player.h,checkpointActive:false,goal:cols*C.TILE-72,goalX:cols*C.TILE-60,goalY:d.floor-player.h,spireChase:null,tide:d.tide?{clock:-3,low:d.floor+30,high:d.floor-48,y:d.floor+30,state:'low',warning:false,countdown:0}:null};levelDamage=0;levelVoidCaught=false;ghostRec=[];
  enemies=[];items=[];hazards=[];projectiles.length=0;boss=null;
  const ground=map[map.length-1]||'';
  for(let c=0;c<cols;c++){const ch=ground[c]||'.',x=c*C.TILE; if(ch==='#'||ch==='~'){const tile={x,y:level.floor,w:C.TILE,h:90,kind:'floor',crumble:ch==='~',timer:0};level.floorSegments.push(tile);level.solids.push(tile);if(tile.crumble)level.crumbleTiles.push(tile)}else level.gaps.push({x,w:C.TILE})}
@@ -23,27 +23,34 @@ function buildLevel(index){
   if(ch==='D'){hazards.push({x,y:y-12,w:20,h:22,type:'falling',triggered:false,rest:false,vy:0});continue}
   if(ch==='B'){hazards.push({x,y,anchorX:x+12,anchorY:y+8,length:62,angle:0,phase:col*.31,type:'blade',t:0});continue}
   if(ch==='f'){level.fogZones.push({x,w:5*C.TILE});continue}
-  if(ch==='R'){level.runeX=x+(level.vertical?36:12);level.runeBaseY=y+(level.vertical?23:24);continue}
+  if(ch==='R'){level.runes.push({x:x+(level.vertical?36:12),baseY:y+(level.vertical?23:24),active:false});continue}
+  // > and <: a crosswind (4 tiles wide, 2.5 high, from this tile) blowing right or left
+  if(ch==='>'||ch==='<'){level.windZones.push({x,y:r*C.TILE,w:4*C.TILE,h:2.5*C.TILE,force:ch==='>'?175:-190});continue}
   if(ch==='G'){level.goal=x;level.goalX=x+12;level.goalY=y+12;continue}
   if(ch==='U'){enemies.push({x,y:level.floor-20,w:17,h:22,type:'drowned',dir:-1,speed:32*(hardMode?1.2:1),min:x-110,max:x+110,t:0,baseY:level.floor-20,alive:true,hp:2,hit:0,dormant:true});continue}
-  if(ch==='S'||ch==='W'||ch==='C'||ch==='A'){
-   const type={S:'soldier',W:'wisp',C:'crawler',A:'archer'}[ch],enemyY=type==='wisp'?y:level.vertical?y+14-25:level.floor-25;
+  // s: a calm soldier that never charges (the tutorial's first enemy)
+  if(ch==='S'||ch==='s'||ch==='W'||ch==='C'||ch==='A'){
+   const type={S:'soldier',s:'soldier',W:'wisp',C:'crawler',A:'archer'}[ch],enemyY=type==='wisp'?y:level.vertical?y+14-25:level.floor-25;
    if(level.vertical&&(type==='soldier'||type==='archer')){const support={x,y:y+14,w:C.TILE,h:10};level.oneways.push(support);level.platforms.push(support)}
-   enemies.push({x,y:enemyY,w:type==='crawler'?20:type==='wisp'?15:17,h:type==='wisp'?17:25,type,dir:col%2?1:-1,speed:(type==='wisp'?34:type==='crawler'?26:36)*(hardMode?1.2:1),min:x-34,max:x+40,t:0,baseY:enemyY,shot:1.2,alive:true,hp:type==='wisp'?1:hardMode?3:2,hit:0});continue
+   enemies.push({x,y:enemyY,w:type==='crawler'?20:type==='wisp'?15:17,h:type==='wisp'?17:25,type,dir:col%2?1:-1,speed:(type==='wisp'?34:type==='crawler'?26:36)*(hardMode?1.2:1),min:x-3*C.TILE,max:x+3*C.TILE,t:0,baseY:enemyY,shot:1.2,alive:true,hp:type==='wisp'?1:hardMode?3:2,hit:0,calm:ch==='s'});continue
   }
   const itemType={o:'coin','*':'star',H:'health',N:'mana',F:'form',L:'life'}[ch];
   if(itemType)items.push({x:x+12,y:y+12,type:itemType,got:false,hidden:itemType==='star'});
  }
+ if(!level.runes.length)level.runes.push({x:cols*C.TILE*.45,baseY:d.floor,active:false});
+ level.runes.sort((a,b)=>level.vertical?b.baseY-a.baseY:a.x-b.x);
  for(const block of level.questionBlocks)level.solids.push(block);
  level.coinTotal=items.filter(it=>it.type==='coin').length;
  level.arenaX=level.goal-105;
  if(d.boss)boss=makeBoss(hardMode?{hp:18,cool:.9,quake:true}:{hp:12,cool:1.25});
+ else if(d.guardian)boss=makeBoss({...d.guardian,mini:true,hp:Math.ceil(d.guardian.hp*(hardMode?1.5:1)),cool:d.guardian.cool*(hardMode?.85:1)});
  bakeStaticLevel();
  player.x=45;player.y=level.floor-player.h;player.vx=0;player.vy=0;player.health=maxHealth();player.dead=false;player.respawnPending=false;player.invuln=.7;player.mana=Math.max(player.mana,55);player.jumps=0;player.form=0;player.squashX=1;player.squashY=1;
  levelTime=baseLevelTime();levelElapsed=0;levelAssisted=false;lastRunTimeHudTick=-1;lastDashRingFill='';camera.x=0;camera.y=level.vertical?Math.max(0,level.height-C.H):0;checkpointScore=scoreValue;levelCoinCount=0;levelStarFound=false;audio.resetMusic();
  toast(`REALM ${index+1} · ${d.name}`);updateHUD()
 }
-function makeBoss(o){return {x:level.arenaX,y:level.floor-56,w:38,h:56,hp:o.hp,maxHp:o.hp,t:0,cool:o.cool,pace:o.pace||1,quake:!!o.quake,title:o.title||'SHADOW KNIGHT',pattern:2,face:-1,hit:0,slashCD:0,boltCD:0,windup:0,pendingPattern:-1,spikeTargets:[],teleportTarget:0,teleportFace:-1,swing:0,swingHit:false}}
+// patterns: 0 ember, 1 spikes, 2 shift (teleport and slash), 3 quake. The knight uses them all in order; guardians (mini) use a few.
+function makeBoss(o){const patterns=o.patterns||(o.quake?[0,1,2,3]:[0,1,2]);return {x:level.arenaX,y:level.floor-56,w:38,h:56,hp:o.hp,maxHp:o.hp,t:0,cool:o.cool,pace:o.pace||1,quake:patterns.includes(3),title:o.title||'SHADOW KNIGHT',mini:!!o.mini,hue:o.hue||0,patterns,step:o.mini?-1:2,face:-1,hit:0,slashCD:0,boltCD:0,windup:0,pendingPattern:-1,spikeTargets:[],teleportTarget:0,teleportFace:-1,swing:0,swingHit:false}}
 function bakeStaticLevel(){const layer=document.createElement('canvas');layer.width=level.width;layer.height=Math.max(C.H,level.height);const c=layer.getContext('2d');
  for(const g of level.gaps){c.fillStyle='#07070c';c.fillRect(g.x,level.floor,g.w,100);for(let x=g.x;x<g.x+g.w;x+=8){c.fillStyle='#7d56ab';c.fillRect(x,level.floor,4,2)}}
  for(const r of level.floorSegments){c.fillStyle=r.crumble?'#382b43':level.theme==='forest'?'#172d2c':level.theme==='crypt'?'#132430':level.theme==='void'?'#1d1030':'#211b2c';c.fillRect(r.x,r.y,r.w,r.h);for(let x=Math.floor(r.x/24)*24;x<r.x+r.w;x+=24){c.fillStyle=r.crumble?'#96617a':'#342947';c.fillRect(x,r.y,23,4);c.fillStyle='#171421';c.fillRect(x+2,r.y+7,2,7);c.fillRect(x+15,r.y+12,5,2);if(r.crumble){c.strokeStyle='#e99aa6';c.beginPath();c.moveTo(x+7,r.y+5);c.lineTo(x+13,r.y+14);c.lineTo(x+10,r.y+21);c.stroke()}}}
@@ -53,7 +60,7 @@ function bakeStaticLevel(){const layer=document.createElement('canvas');layer.wi
  level.staticLayer=layer}
 function realmGrade(){
  const total=Math.max(1,level.coinTotal||0),ratio=levelCoinCount/total;
- const left=levelTime/baseLevelTime(),grade=left>=65/150&&ratio>=.55&&levelStarFound?'S':left>=28/150&&ratio>=.3?'A':'B';
+ const left=levelTime/baseLevelTime(),grade=left>=.43&&ratio>=.55&&levelStarFound?'S':left>=.19&&ratio>=.3?'A':'B';
  if(levelAssisted)return {grade,ratio,bestTime:levelElapsed,assisted:true};
  const key='grade'+(levelIndex+1),statsKey='realmStats'+(levelIndex+1),old=safeStore.get(key,''),oldStats=safeStore.get(statsKey,null);const rank={B:1,A:2,S:3};
  const betterGrade=!old||rank[grade]>(rank[old]||0);
@@ -74,12 +81,14 @@ function renderGrade(result){
 function nextLevel(){
  if(mode.type!=='story'){finishMode();return}
  const result=realmGrade();if(!levelAssisted)progress.realmCleared({index:levelIndex,grade:result.grade,hard:level.hard,time:levelElapsed,damage:levelDamage,voidCaught:levelVoidCaught,mode:'story'});playtest.clear(levelIndex,levelElapsed);score(assistOn('timer')?0:Math.max(0,Math.floor(levelTime))*10);
- const assistNote=levelAssisted?' · Assist on: records not saved.':'';
+ // this realm's score becomes souls for the Soul Shop: one per 1,000 points
+ const scoreSouls=Math.floor(Math.max(0,scoreValue-checkpointScore)/1000);souls+=scoreSouls;
+ const resultNote=(scoreSouls?` · +${scoreSouls} soul${scoreSouls>1?'s':''} from score`:'')+(levelAssisted?' · Assist on: records not saved.':'');
  saveRunProgress();
- if(levelIndex===SECRET){if(!levelAssisted)progress.unlock('void_walker');renderGrade(result);showResult('VOID CONQUERED',`The sanctum falls silent · ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}. Every shadow answers to you now.${assistNote}`,true);sfx('win');return}
+ if(levelIndex===SECRET){if(!levelAssisted)progress.unlock('void_walker');renderGrade(result);showResult('VOID CONQUERED',`The sanctum falls silent · ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}. Every shadow answers to you now.${resultNote}`,true);sfx('win');return}
  safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),levelIndex+1));
- if(levelIndex<levelDefs.length-1){view='result';$('#hud').classList.remove('active');$('#resultTitle').textContent='REALM CLEARED';$('#resultText').textContent=`Realm time ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)} · ${assistOn('timer')?'No time limit':Math.ceil(levelTime)+' seconds remain'}.${assistNote}`;$('#resultEyebrow').textContent='A new path opens';renderGrade(result);$('#resultNext').textContent='NEXT REALM';$('#resultNext').onclick=()=>{buildLevel(levelIndex+1);playtest.start(levelIndex);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden')};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
- else{safeStore.set('unlocked',levelDefs.length);safeStore.set('hardUnlocked',true);const victory=()=>{renderGrade(result);showResult('VICTORY',`All realms restored · Final score ${String(scoreValue).padStart(6,'0')}. ${level.name} ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}.${assistNote}`,true);sfx('win')};playEnding(victory)}
+ if(levelIndex<levelDefs.length-1){view='result';$('#hud').classList.remove('active');$('#resultTitle').textContent='REALM CLEARED';$('#resultText').textContent=`Realm time ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)} · ${assistOn('timer')?'No time limit':Math.ceil(levelTime)+' seconds remain'}.${resultNote}`;$('#resultEyebrow').textContent='A new path opens';renderGrade(result);$('#resultNext').textContent='NEXT REALM';$('#resultNext').onclick=()=>{buildLevel(levelIndex+1);playtest.start(levelIndex);view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden')};showScreen('resultScreen');if(gsapOK)gsap.fromTo('#resultScreen .panel',{scale:.82,opacity:0},{scale:1,opacity:1,duration:.55,ease:'elastic.out(1,.7)'})}
+ else{safeStore.set('unlocked',levelDefs.length);safeStore.set('hardUnlocked',true);const victory=()=>{renderGrade(result);showResult('VICTORY',`All realms restored · Final score ${String(scoreValue).padStart(6,'0')}. ${level.name} ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}.${resultNote}`,true);sfx('win')};playEnding(victory)}
 }
 function beginSpireChase(){
  // The summit portal collapses: a four-ledge escape route opens across the top of the spire toward a new portal on the far left.

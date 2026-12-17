@@ -32,7 +32,8 @@ function updateHUD(){
  const dashBackground=`conic-gradient(#c4b5fd ${charge}%,#ffffff22 0)`;
  if(lastDashRingFill!==dashBackground){dashRing.background=dashBackground;lastDashRingFill=dashBackground}
  const hint=$('#hudHint');
- if(boss&&boss.hp>0){const phase=boss.phase===2?' · ENRAGED':'';const html=boss.title+phase+' <span class="bar boss" style="display:inline-block;vertical-align:middle"><i style="width:'+(boss.hp/boss.maxHp*100)+'%"></i></span>';if(hint.innerHTML!==html)hint.innerHTML=html}
+ // a guardian's bar shows once you reach it; in the crypt the tide warning stays on the same line
+ if(boss&&boss.hp>0&&(!boss.mini||boss.seen)){const t=level.tide,phase=(boss.phase===2?' · ENRAGED':'')+(t?t.warning?' · TIDE IN '+t.countdown:t.state!=='low'?' · HIGH TIDE':'':'');const html=boss.title+phase+' <span class="bar boss" style="display:inline-block;vertical-align:middle"><i style="width:'+(boss.hp/boss.maxHp*100)+'%"></i></span>';if(hint.innerHTML!==html)hint.innerHTML=html}
  else setHUDText('#hudHint',level.spireChase&&level.spireChase.active?'THE VOID RISES · Run left to the portal':level.tide?(level.theme==='void'?(level.tide.warning?'THE VOID SWELLS IN '+level.tide.countdown:level.tide.state==='low'?'Void Sanctum · stay high when the void swells':'THE VOID SWELLS · stay above it'):level.tide.warning?'THE TIDE RISES IN '+level.tide.countdown:level.tide.state==='low'?'Flooded Crypt · reach a high ledge before the tide':'HIGH TIDE · stay above the water'):level.vertical?'Ascend the Veil Spire · beware the wind':mode.type==='daily'?'DAILY · '+mode.twistName:mode.type==='timeattack'?(ghost?'GHOST BEST '+formatRunTime(ghost.time):'TIME ATTACK · first run sets your ghost'):levelIndex===0&&player.x<250?controlHint:'')
 }
 // Animated pixel-art Super V on the pause and result screens (the same sprite as in game)

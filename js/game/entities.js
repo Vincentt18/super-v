@@ -5,9 +5,27 @@
 // Entities
 let enemies=[],items=[],hazards=[],boss=null;
 const enemyBehaviors={
- wisp(e,dt){e.x+=e.dir*e.speed*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}e.y=e.baseY+Math.sin(e.t*3)*18},
+ // wisp: drifts, and when you pass beneath it shakes for a moment (the warning), dives to your height, then floats back up
+ wisp(e,dt){const sw=e.swoop;
+  if(sw){sw.t+=dt;
+   if(sw.stage==='wind'){if(sw.t>=.45){sw.stage='dive';sw.t=0}}
+   else if(sw.stage==='dive'){e.y+=(sw.ty-e.y)*Math.min(1,dt*7);if(sw.t>=.45){sw.stage='rise';sw.t=0}}
+   else{e.y+=(e.baseY-e.y)*Math.min(1,dt*3);if(sw.t>=.8){e.swoop=null;e.swoopCD=2.4}}
+   return}
+  e.swoopCD=Math.max(0,(e.swoopCD||0)-dt);
+  e.x+=e.dir*e.speed*dt;if(e.x<e.min||e.x>e.max){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}
+  e.y+=(e.baseY+Math.sin(e.t*3)*18-e.y)*Math.min(1,dt*8);
+  const dx=player.x+player.w/2-(e.x+e.w/2),below=player.y-e.y;
+  if(!player.dead&&e.swoopCD<=0&&Math.abs(dx)<36&&below>20&&below<130){e.swoop={stage:'wind',t:0,ty:Math.min(player.y+4,level.floor-e.h)};sfx('alert',1.25)}},
  archer(e,dt){e.x+=e.dir*e.speed*dt;if(e.x<e.min||e.x>e.max||!groundAhead(e)){e.x=clamp(e.x,e.min,e.max);e.dir*=-1}e.shot-=dt;if(e.shot<=0&&Math.abs(player.x-e.x)<220&&(!level.vertical||Math.abs(player.y+player.h/2-(e.y+e.h/2))<64)){e.shot=2.2;projectiles.push({x:e.x,y:e.y+10,vx:Math.sign(player.x-e.x)*110,vy:-15,life:2,team:'enemy',type:'arrow'})}},
- soldier(e,dt){e.x+=e.dir*e.speed*dt;if(e.x<e.min||e.x>e.max||!groundAhead(e))e.dir*=-1},
+ // soldier: spots you ahead of it, stops for a beat with a "!" (the warning), then charges until it loses sight of you
+ soldier(e,dt){const dx=player.x+player.w/2-(e.x+e.w/2),sees=!e.calm&&!player.dead&&dx*e.dir>0&&Math.abs(dx)<120&&Math.abs(player.y+player.h-(e.y+e.h))<30;
+  e.cool=Math.max(0,(e.cool||0)-dt);
+  if(e.alert>0){e.alert-=dt;if(e.alert<=0)e.charging=true;return}
+  if(!e.charging&&sees&&e.cool<=0){e.alert=.4;sfx('alert');return}
+  if(e.charging&&!sees){e.charging=false;e.cool=1.2}
+  const ox=e.x;e.x+=e.dir*e.speed*(e.charging?2.3:1)*dt;
+  if(e.x<e.min||e.x>e.max||!groundAhead(e)){e.x=e.charging?ox:clamp(e.x,e.min,e.max);if(!e.charging)e.dir*=-1}},
  crawler(e,dt){e.x+=e.dir*e.speed*dt;if(e.x<e.min||e.x>e.max||!groundAhead(e))e.dir*=-1},
  // drowned: lies still on the crypt floor at low tide, then floats up with the water and drifts toward you
  drowned(e,dt){const t=level.tide,up=!!t&&t.state!=='low';e.dormant=!up;
@@ -65,7 +83,9 @@ function updateEntities(dt){
   boss.t+=dt;boss.hit=Math.max(0,boss.hit-dt);boss.boltCD=Math.max(0,boss.boltCD-dt);boss.face=player.x+player.w/2<bossCenterX()?-1:1;
   const phase=boss.hp<=boss.maxHp/2?2:1;if(boss.phase&&phase!==boss.phase){sfx('phase');shake=5}boss.phase=phase;boss.slashCD=Math.max(0,boss.slashCD-dt);
   const bossEngaged=Math.abs(player.x+player.w/2-bossCenterX())<=C.W*.6||boss.windup>0;
-  if(bossEngaged){
+  if(bossEngaged&&!boss.seen&&boss.mini){boss.seen=true;boss.intro=1.1;toast('GUARDIAN · '+boss.title,true);sfx('phase')}
+  if(boss.intro>0)boss.intro-=dt;
+  else if(bossEngaged){boss.seen=true;
    boss.x+=Math.sign(player.x+player.w/2-bossCenterX())*Math.sin(boss.t*1.1)*(boss.phase===2?18:12)*dt;boss.cool-=dt;
    if(boss.windup>0){boss.windup-=dt;if(boss.windup<=0){
     if(boss.pendingPattern===0){const toward=boss.emberFace;for(let i=-1;i<=1;i++)projectiles.push({x:bossCenterX(),y:level.floor-28,vx:toward*(boss.phase===2?175:150)+i*55,vy:-145,gravity:500,life:1.5,team:'enemy',type:'ember'})}
@@ -74,7 +94,7 @@ function updateEntities(dt){
     else{shake=6;sfx('land');sfx('boss');for(const d of [-1,1])hazards.push({type:'wave',x:bossCenterX()-7,y:level.floor-14,w:14,h:14,vx:d*(boss.phase===2?230:200),life:2.6,t:0})}
     boss.cool=((boss.phase===2?.95:1.35)+boss.pendingPattern*.18)*boss.pace;boss.pendingPattern=-1;
   }}else if(boss.cool<=0){
-   boss.pattern=(boss.pattern+1)%(boss.quake?4:3);boss.pendingPattern=boss.pattern;boss.windup=(boss.phase===2?.38:.58)*(boss.pace<1?.9:1);
+   boss.step=(boss.step+1)%boss.patterns.length;boss.pendingPattern=boss.patterns[boss.step];boss.windup=(boss.phase===2?.38:.58)*(boss.pace<1?.9:1);
    if(boss.pendingPattern===1)boss.spikeTargets=[-1,0,1].map(i=>clamp(player.x+player.w/2-10+i*22,0,level.width-20));
    if(boss.pendingPattern===0)boss.emberFace=boss.face;
    if(boss.pendingPattern===2){boss.teleportFace=player.x+player.w/2<bossCenterX()?-1:1;boss.teleportTarget=clamp(player.x+player.w/2-boss.teleportFace*55,boss.w/2,level.width-boss.w/2)}
@@ -86,12 +106,12 @@ function updateEntities(dt){
   if(boss.swing>0&&!boss.swingHit&&Math.abs(bossDx)<59&&Math.abs(player.y-boss.y)<50){boss.swingHit=true;if(player.dash<=0)hurt()}
   if(Math.abs(bossDx)<39&&Math.abs(player.y-boss.y)<50){
    if(player.slash>0&&bossDx*player.face>0){if(boss.slashCD<=0){boss.hp--;boss.hit=.18;boss.slashCD=.3;hitStop=Math.max(hitStop,.055);shake=5}}
-   else if(player.dash<=0)hurt()
+   else if(player.dash<=0&&Math.abs(bossDx)<(boss.w+player.w)/2-2&&player.y+player.h>boss.y+4)hurt()
   }
  }
 }
 function bossCenterX(){return boss.x+boss.w/2}
-function groundAhead(e){const x=e.x+(e.dir>0?e.w+5:-5),y=e.y+e.h+5,hasGround=surfaces=>surfaces.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h+18);return hasGround(level.solids)||hasGround(level.oneways)||hasGround(level.platforms)}
+function groundAhead(e){const x=e.x+(e.dir>0?e.w+5:-5),y=e.y+e.h+5,hasGround=surfaces=>surfaces.some(r=>x>=r.x&&x<=r.x+r.w&&y>=r.y&&y<=r.y+r.h+18);if(hazards.some(h=>h.type==='spikes'&&h.life===undefined&&x>=h.x&&x<=h.x+h.w&&Math.abs(h.y+h.h-(e.y+e.h))<14))return false;return hasGround(level.solids)||hasGround(level.oneways)||hasGround(level.platforms)}
 // ? block drops: random in story; in the Daily they follow the date and the block's position, so everyone gets the same
 function spawnReward(x,y){const types=['coin','coin','coin','health','mana','form','life'];let roll=Math.random();if(mode.type==='daily'){let h=2166136261;for(const ch of mode.date+':'+x+':'+y)h=Math.imul(h^ch.charCodeAt(0),16777619);roll=(h>>>0)/4294967296}const type=types[Math.floor(roll*types.length)];items.push({x:x+10,y:y-15,type,got:false,bonus:true})}
 let scoreValue=0,bestScore=safeStore.get('best',0),coins=0,souls=safeStore.get('souls',0),levelCoinCount=0,levelStarFound=false,levelIndex=0,levelTime=C.LEVEL_TIME,levelElapsed=0,checkpointScore=0,worldFrame=0,lastRunTimeHudTick=-1,lastDashRingFill='';

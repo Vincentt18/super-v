@@ -41,11 +41,11 @@ Screenshots: take 3–5 in game (the Spire void chase, the Flooded Crypt at high
 >
 > Super V: Shadowbound is a fast pixel platformer. Slash, dash and cast shadow bolts through five hand-built realms:
 >
-> - **Ruined Dungeon:** swinging blades and cracked walls
-> - **Shadow Forest:** fog that drains your mana
+> - **Ruined Dungeon:** swinging blades, cracked walls and the Gate Warden
+> - **Shadow Forest:** fog that drains your mana, and the Thorn Warden
 > - **Cursed Castle:** crumbling floors and the two-phase Shadow Knight
 > - **Veil Spire:** climb through crosswinds, then outrun the rising void
-> - **Flooded Crypt:** the tide comes in on a timer, and the Drowned rise with it
+> - **Flooded Crypt:** the tide comes in on a timer, the Drowned rise with it, and their Warden waits at the end
 >
 > **More to play:** a Daily Challenge with a twist (the same for everyone, so share your time), Boss Rush, Time Attack against your own ghost, 16 achievements that unlock cape and aura colours, a hard mode that remixes every realm, and a secret for anyone who finds all five hidden stars.
 >

@@ -8,12 +8,13 @@ A browser platformer about a shadow-wielding fighter. Slash, dash and cast shado
 
 ## Features
 
-- **Five hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle, the vertical Veil Spire and the Flooded Crypt. Each has its own mechanic: swinging blades, mana-draining fog, crumbling floors, crosswinds and a rising tide.
+- **Five hand-built realms:** Ruined Dungeon, Shadow Forest, Cursed Castle, the vertical Veil Spire and the Flooded Crypt. Each has its own mechanic (swinging blades, mana-draining fog, crumbling floors, crosswinds and a rising tide), introduced on its own and then combined with the others, with two checkpoint runes per realm.
 - **Game modes:** a Daily Challenge (the same realm and twist for everyone each day, such as half time, one hit or low gravity; share your time with one tap, and keep a daily streak going), Boss Rush (the Shadow Knight, then his faster Ascended form), and Time Attack against a ghost of your best run.
-- **A two-phase boss** whose attacks are each signalled before they land.
+- **A two-phase boss** whose attacks are each signalled before they land, and a **guardian** at the end of the Dungeon, the Forest and the Crypt that uses a few of his attacks.
+- **Enemies that react:** soldiers stop with a ❗ and an alert sound when they spot you, then charge; wisps shake, then dive at you when you pass beneath. Guardians announce themselves by name and pause a beat before their first attack.
 - **Grades and best times:** every realm is graded S/A/B on time, souls collected and its hidden star, with separate best times for normal and hard mode.
 - **Original slowed-phonk soundtrack**, synthesized live: distorted 808 bass, claps and a cowbell melody, in a different key for each realm (the secret realm gets its own slower, darker variant with a low drone). It plays throughout the game (softer in menus), has its own volume setting, and speeds up when the Shadow Knight enrages.
-- **Soul Shop:** spend collected souls on extra starting lives.
+- **Soul Shop:** spend souls on extra starting lives. You collect souls in realms, and each cleared realm turns its score into more (one per 1,000 points).
 - **Records and Wardrobe:** story and mode stats, 16 achievements, and cape and aura colours that achievements unlock.
 - **An ending** with a dawn scene, credits and your final tally, after the Flooded Crypt.
 - **Hard mode** unlocks after you clear every realm: each realm is remixed with extra enemies, spikes and blades, and the Shadow Knight learns a new quake attack.
@@ -103,7 +104,7 @@ tests/unit.test.mjs Fast unit tests (npm run test:unit)
 tests/smoke.mjs     Browser smoke test (npm test runs both)
 ```
 
-To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game/levels.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only), `o` soul, `*` hidden star, `R` checkpoint rune, `G` goal.
+To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handled in `buildLevel()` in `js/game/levels.js`: `=` one-way platform, `M` moving platform, `^` spikes, `B` swinging blade, `D` falling block, `X` cracked wall, `Q` question block, `~` crumbling floor, `f` fog, `S`/`W`/`C`/`A`/`U` enemies (U = drowned, crypt only; `s` is a calm soldier that never charges), `o` soul, `*` hidden star, `R` checkpoint rune (any number, in route order), `>` / `<` crosswind blowing right / left (4 × 2.5 tiles from that tile), `G` goal. A realm can have a `guardian` (title, hp, cool, patterns, hue); see the first realm.
 
 ## Credits and licenses
 
@@ -113,6 +114,18 @@ To add a realm, append an entry to `js/level-data.js`. The tile glyphs are handl
 - Sound effects and music are synthesized at runtime with the Web Audio API; there are no audio files. The soundtrack is an original composition and is covered by the MIT license with the rest of the code.
 
 ## Changelog
+
+### v1.8.0 — 2026-12-17
+- Longer realms: the Dungeon, Forest, Castle and Crypt are now 100 tiles wide (from 60). The new second halves combine each realm's mechanic with others: blades guarding souls, fog over moving platforms, a blade-guarded ledge above a crumbling floor, dry ledges over gaps while the Drowned rise. The Veil Spire has ten new rows of climbing with a headwind, an archer and a blade. The time limit is now 200 seconds.
+- A second rune in every realm, before the final stretch.
+- Guardians: the Gate Warden (Dungeon), Thorn Warden (Forest) and Drowned Warden (Crypt) guard the exit, each using a few of the Shadow Knight's signalled attacks. In the Crypt the tide warning stays next to the guardian's health bar. Guardians are not counted as bosses.
+- Enemies react: soldiers stop with a ❗ when they spot you ahead, then charge until they lose sight of you; wisps shake, then dive when you pass beneath. Enemies patrol three tiles each way (up from about one) and turn back at spikes.
+- The Shadow Knight only hurts you by touch when you actually overlap him, so you can stand on a ledge above him.
+- Score turns into souls: each cleared story realm adds one soul per 1,000 points scored in it, shown on the result screen.
+- The first soldier in the Ruined Dungeon stays calm, and a new tutorial sign before the next one explains the ❗ and the charge. Soldier and wisp warnings now also play an alert sound.
+- Guardians are announced by name with a sound, and hold still for about a second before their first attack.
+- How to Play covers charging soldiers, diving wisps, guardians, the two runes and score to souls.
+- Code: wind zones are map tiles (`>` and `<`), a realm can have any number of runes, and `s` places a calm soldier.
 
 ### v1.7.1 — 2026-12-17
 - Fixed: souls from ? blocks counted toward the realm's soul total, so the result could read "13 / 12 souls" and make an S grade easier. They still add to your souls, but not to the grade.

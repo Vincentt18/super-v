@@ -7,8 +7,10 @@ function update(dt){
  worldFrame++;if(view!=='playing')return;
  levelElapsed+=dt;if(assistOn())levelAssisted=true;if(!assistOn('timer'))levelTime=Math.max(0,levelTime-dt);runePulse=Math.max(0,runePulse-dt);
  for(const plat of level.platforms)if(plat.moving){plat.prevX=plat.x;plat.x=plat.homeX+Math.sin(worldFrame*.025+plat.phase)*32;plat.deltaX=plat.x-plat.prevX}
- const reachedRune=level.vertical?Math.abs(player.x+player.w/2-level.runeX)<24&&Math.abs(player.y+player.h-(level.runeBaseY-9))<20:player.x>=level.runeX;
- if(!level.checkpointActive&&reachedRune){level.checkpointActive=true;level.checkpoint=level.vertical?level.runeX+6:level.runeX-10;level.checkpointY=level.vertical?level.runeBaseY-9-player.h:level.floor-player.h;toast('RUNE CHECKPOINT · Progress anchored',true);sfx('checkpoint')}
+ // runes are in route order; passing one anchors your checkpoint there
+ let newRune=null;
+ for(const r of level.runes){if(r.active)continue;const reached=level.vertical?Math.abs(player.x+player.w/2-r.x)<24&&Math.abs(player.y+player.h-(r.baseY-9))<20:player.x>=r.x;if(reached){r.active=true;newRune=r}}
+ if(newRune){level.checkpointActive=true;level.checkpoint=level.vertical?newRune.x+6:newRune.x-10;level.checkpointY=level.vertical?newRune.baseY-9-player.h:level.floor-player.h;toast('RUNE CHECKPOINT · Progress anchored',true);sfx('checkpoint')}
  if(player.respawnPending){
   player.deathTimer-=dt;
   if(player.deathTimer<=0){
@@ -39,11 +41,12 @@ function update(dt){
  if(boss&&boss.dying){
   boss.deathTimer-=dt;boss.deathParticleTimer-=dt;
   if(boss.deathParticleTimer<=0&&boss.deathTimer>0){spawnBurst(boss.x+boss.w/2,level.floor-36,4,palette.violet);boss.deathParticleTimer=.07}
-  if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}if(mode.type==='story')safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
+  if(boss.deathTimer<=0&&boss.mini){score(1000);spawnBurst(boss.x+boss.w/2,level.floor-40,30,palette.violet);boss=null;flash=settings.reduce?.15:.4;flashColor='#ffffff';shake=Math.max(shake,6);progress.add('enemies');toast('GUARDIAN FALLS · The way is open',true)}
+  else if(boss.deathTimer<=0){score(2500);spawnBurst(boss.x+boss.w/2,level.floor-40,45,palette.violet);boss=null;slow=.25;setTimeout(()=>slow=1,950);flash=settings.reduce?.25:.75;flashColor='#ffffff';shake=Math.max(shake,8);progress.add('bosses');if(mode.type==='bossrush')bossRushNext();else if(!safeStore.get('bossRushHint',false)){safeStore.set('bossRushHint',true);setTimeout(()=>toast('BOSS RUSH UNLOCKED · find it in Game Modes',true),900)}if(mode.type==='story')safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),2))}
  }
  const reachedGoal=level.vertical?Math.abs(player.x+player.w/2-level.goalX)<20&&Math.abs(player.y+player.h/2-level.goalY)<26:player.x>level.goal;
  if(!player.dead&&reachedGoal){
-  if(boss){player.x=level.goal;if(boss.hp>0)toast('The knight still stands.')}
+  if(boss){player.x=level.goal;if(boss.hp>0)toast(boss.mini?'The guardian bars the way.':'The knight still stands.')}
   else if(level.vertical&&!(level.spireChase&&level.spireChase.active))beginSpireChase();
   else nextLevel()
  }
@@ -60,7 +63,8 @@ const SIGNS=[
  {col:18,text:k=>['CRAWLERS ARE SPIKY',`DON'T STOMP · ${k('slash')} SLASH THEM`]},
  {col:24,text:()=>['TOUCH THE RUNE','IT SAVES YOUR CHECKPOINT']},
  {col:26,text:k=>[`${k('dash')} DASH ACROSS WIDE GAPS`,'THE RING ON THE HUD SHOWS WHEN IT IS READY']},
- {col:30,text:k=>[`${k('bolt')} SHADOW BOLT HITS FROM AFAR`,'IT COSTS MANA · ARCHERS AHEAD']}
+ {col:30,text:k=>[`${k('bolt')} SHADOW BOLT HITS FROM AFAR`,'IT COSTS MANA · ARCHERS AHEAD']},
+ {col:45,text:()=>['! MEANS A SOLDIER SEES YOU','IT CHARGES NEXT · JUMP AND STOMP IT']}
 ];
 const signAlpha=SIGNS.map(()=>0);
 function signsActive(){return settings.signs&&mode.type==='story'&&levelIndex===0&&view!=='title'}

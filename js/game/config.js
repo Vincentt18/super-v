@@ -4,7 +4,7 @@
 'use strict';
 // Config
 const GAME_URL=(document.querySelector('meta[property="og:url"]')||{}).content||location.href.split('#')[0];
-const C={W:480,H:270,TILE:24,GRAVITY:920,WALK:150,RUN:220,JUMP:340,COYOTE:.105,BUFFER:.13,MANA_MAX:100,BOLT_COST:22,DASH_CD:.75,INVULN:.9,LEVEL_TIME:150,PARTICLE_CAP:180,SOUL_LIFE_COST:8,MAX_BONUS_LIVES:2};
+const C={W:480,H:270,TILE:24,GRAVITY:920,WALK:150,RUN:220,JUMP:340,COYOTE:.105,BUFFER:.13,MANA_MAX:100,BOLT_COST:22,DASH_CD:.75,INVULN:.9,LEVEL_TIME:200,PARTICLE_CAP:180,SOUL_LIFE_COST:8,MAX_BONUS_LIVES:2};
 const $=s=>document.querySelector(s), canvas=$('#game'),ctx=canvas.getContext('2d',{alpha:false}), touchPointers=new Map();
 const reduced=matchMedia('(prefers-reduced-motion: reduce)').matches;
 let gsapOK=window.gsap&&!reduced;

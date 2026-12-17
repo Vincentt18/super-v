@@ -16,10 +16,10 @@ function movePlayer(dt){if(view!=='playing'||player.dead)return;const p=player;i
  if(!down('jump')&&p.vy< -90)p.vy=-90;
  if(tapped('slash')&&p.slashCD<=0){p.slash=.18;p.slashCD=.34;p.slashSerial++;sfx('slash');for(let i=0;i<5;i++)particle(p.x+p.w/2+p.face*14,p.y+13,rand(-30,60),rand(-100,30),.22,palette.bright,2);for(let i=level.crackedBlocks.length-1;i>=0;i--){const b=level.crackedBlocks[i];if((p.x+p.w/2-b.x-b.w/2)*p.face>=-4&&(p.x+p.w/2-b.x-b.w/2)*p.face<30&&Math.abs(p.y+p.h/2-b.y-b.h/2)<30){level.crackedBlocks.splice(i,1);level.solids=level.solids.filter(r=>r!==b);score(75);spawnBurst(b.x+b.w/2,b.y+b.h/2,8,palette.bright);bakeStaticLevel()}}}
  if(tapped('bolt')&&p.mana>=C.BOLT_COST&&mode.twist!=='nobolt'){p.mana-=C.BOLT_COST;projectiles.push({x:p.x+p.w/2+p.face*8,y:p.y+13,vx:p.face*270,vy:0,life:1.4,team:'player',type:'bolt'});sfx('bolt')}
- if(tapped('dash')&&p.dashCD<=0&&mode.twist!=='nodash'){p.dash=.16;p.dashCD=C.DASH_CD;p.dashSerial++;p.invuln=Math.max(p.invuln,.23);p.vx=p.face*430;p.vy=0;sfx('dash');progress.add('dashes');shake=Math.max(shake,2)}
+ if(tapped('dash')&&p.dashCD<=0&&mode.twist!=='nodash'){p.dash=.16;p.dashCD=dashCooldown();p.dashSerial++;p.invuln=Math.max(p.invuln,.23);p.vx=p.face*430;p.vy=0;sfx('dash');progress.add('dashes');shake=Math.max(shake,2)}
  p.dash=Math.max(0,p.dash-dt);p.dashCD=Math.max(0,p.dashCD-dt);p.slash=Math.max(0,p.slash-dt);p.slashCD=Math.max(0,p.slashCD-dt);p.invuln=Math.max(0,p.invuln-dt);
  const oldForm=p.form;p.form=Math.max(0,p.form-dt);if(oldForm>0&&p.form===0){sfx('formEnd');spawnBurst(p.x+p.w/2,p.y+12,12,palette.violet)}
- const inFog=level.theme==='forest'&&level.fogZones.some(z=>p.x+p.w/2>=z.x&&p.x+p.w/2<z.x+z.w);p.mana=Math.min(C.MANA_MAX,p.mana+(inFog?3:8)*dt);p.anim+=dt*(Math.abs(p.vx)>.5?12:3);
+ const inFog=level.theme==='forest'&&level.fogZones.some(z=>p.x+p.w/2>=z.x&&p.x+p.w/2<z.x+z.w);p.mana=Math.min(manaMax(),p.mana+(inFog?3:8)*dt);p.anim+=dt*(Math.abs(p.vx)>.5?12:3);
  if(p.dash<=0)p.vy=Math.min(560,p.vy+gravity()*dt);
  const wasGrounded=p.onGround,oldY=p.y,fallSpeed=p.vy;p.x+=p.vx*dt;collideX(p);p.y+=p.vy*dt;p.onGround=false;collideY(p,oldY);
  for(const plat of level.platforms){if(p.vy>=0&&oldY+p.h<=plat.y+3&&p.y+p.h>=plat.y&&p.x+p.w>plat.x&&p.x<plat.x+plat.w){p.y=plat.y-p.h;p.vy=0;p.onGround=true;p.jumps=0;p.riding=plat}}
@@ -50,6 +50,6 @@ function hurt(fall=false,cause){
 }
 // Game modes and twists
 let gameOverTimer=0,mode={type:'story'},levelDamage=0,levelVoidCaught=false,ghostRec=[],ghost=null;
-function maxHealth(){return mode.twist==='onehp'?1:assistOn('hearts')?5:3}
+function maxHealth(){return mode.twist==='onehp'?1:assistOn('hearts')?5:3+upgradeLevel('heart')}
 function gravity(){return mode.twist==='moon'?C.GRAVITY*.62:C.GRAVITY}
 function baseLevelTime(){return Math.round(C.LEVEL_TIME*(level.hard?.8:1)*(mode.twist==='rush'?.5:1))}

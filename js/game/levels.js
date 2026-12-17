@@ -83,7 +83,11 @@ function nextLevel(){
  const result=realmGrade();if(!levelAssisted)progress.realmCleared({index:levelIndex,grade:result.grade,hard:level.hard,time:levelElapsed,damage:levelDamage,voidCaught:levelVoidCaught,mode:'story'});playtest.clear(levelIndex,levelElapsed);score(assistOn('timer')?0:Math.max(0,Math.floor(levelTime))*10);
  // this realm's score becomes souls for the Soul Shop: one per 1,000 points
  const scoreSouls=Math.floor(Math.max(0,scoreValue-checkpointScore)/1000);souls+=scoreSouls;
- const resultNote=(scoreSouls?` · +${scoreSouls} soul${scoreSouls>1?'s':''} from score`:'')+(levelAssisted?' · Assist on: records not saved.':'');
+ // medals: earned in any unassisted story clear, normal or hard; each new one pays souls once
+ const medalKey='medals'+(levelIndex+1),medals=safeStore.get(medalKey,{}),newMedals=[];
+ if(!levelAssisted){const got={untouched:levelDamage===0,souls:levelCoinCount>=level.coinTotal,par:levelElapsed<=level.par};for(const m of MEDALS)if(got[m.id]&&!medals[m.id]){medals[m.id]=true;newMedals.push(m.name);souls+=MEDAL_SOULS}if(newMedals.length)safeStore.set(medalKey,medals)}
+ const medalNote=newMedals.length?` · New medal${newMedals.length>1?'s':''}: ${newMedals.join(', ')} (+${newMedals.length*MEDAL_SOULS} souls)`:'';
+ const resultNote=medalNote+(scoreSouls?` · +${scoreSouls} soul${scoreSouls>1?'s':''} from score`:'')+(levelAssisted?' · Assist on: records not saved.':'');
  saveRunProgress();
  if(levelIndex===SECRET){if(!levelAssisted)progress.unlock('void_walker');renderGrade(result);showResult('VOID CONQUERED',`The sanctum falls silent · ${formatRunTime(levelElapsed)} · ${level.hard?'Hard best':'Best'} ${formatRunTime(result.bestTime)}. Every shadow answers to you now.${resultNote}`,true);sfx('win');return}
  safeStore.set('unlocked',Math.max(safeStore.get('unlocked',0),levelIndex+1));

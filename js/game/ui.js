@@ -25,10 +25,10 @@ function updateHUD(){
  $('#spireHeightBox').hidden=!level.vertical;
  if(level.vertical){const height=clamp((level.floor-(player.y+player.h/2))/(level.floor-level.goalY)*100,0,100);setHUDText('#spireHeight','▲ '+Math.round(height)+'%')}
  $('#healthBar').style.width=(player.health/maxHealth()*100)+'%';
- $('#manaBar').style.width=player.mana+'%';
+ $('#manaBar').style.width=(player.mana/manaMax()*100)+'%';
  setHUDText('#formStatus',player.form>0?'SHADOW FORM · '+player.form.toFixed(1)+'s':'');
  setHUDText('#dashStatus',player.dashCD>0?player.dashCD.toFixed(1)+'s':'READY');
- const charge=clamp(1-player.dashCD/C.DASH_CD,0,1)*100,dashRing=$('#dashRing').style;
+ const charge=clamp(1-player.dashCD/dashCooldown(),0,1)*100,dashRing=$('#dashRing').style;
  const dashBackground=`conic-gradient(#c4b5fd ${charge}%,#ffffff22 0)`;
  if(lastDashRingFill!==dashBackground){dashRing.background=dashBackground;lastDashRingFill=dashBackground}
  const hint=$('#hudHint');
@@ -48,7 +48,7 @@ function startRun(m){clearTimeout(gameOverTimer);pressed.clear();$('#resultShare
  mode=Object.assign({},m);if(mode.type==='bossrush'){mode.realm=2;mode.round=1;mode.nextBossIn=0}
  scoreValue=0;coins=0;
  if(mode.type==='story'){player.lives=3+Math.min(2,safeStore.get('bonusLives',0));safeStore.set('bonusLives',0)}else player.lives=mode.type==='timeattack'?99:3;
- player.mana=100;ghost=mode.type==='timeattack'?modes.loadGhost(mode.realm):null;buildLevel(mode.realm);if(mode.type==='story')playtest.start(mode.realm);player.health=maxHealth();
+ player.mana=manaMax();ghost=mode.type==='timeattack'?modes.loadGhost(mode.realm):null;buildLevel(mode.realm);if(mode.type==='story')playtest.start(mode.realm);player.health=maxHealth();
  if(mode.type==='bossrush')setupBossRush();
  view='playing';$('#hud').classList.add('active');showScreen('titleScreen');$('#titleScreen').classList.add('hidden');if(gsapOK)gsap.fromTo('#hud',{opacity:0},{opacity:1,duration:.5});
  if(mode.type!=='story')toast(mode.type==='timeattack'?(ghost?'TIME ATTACK · Beat your ghost: '+formatRunTime(ghost.time):'TIME ATTACK · This run becomes your ghost'):mode.type==='bossrush'?'BOSS RUSH · Two knights stand in your way':'DAILY · '+mode.twistName+' · '+mode.twistDesc,true);

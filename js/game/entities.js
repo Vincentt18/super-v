@@ -71,7 +71,7 @@ function updateEntities(dt){
   else if(it.type==='star'){levelStarFound=true;score(1000);toast('SECRET STAR · +1000',true);sfx('power')}
   else{
    if(it.type==='health')player.health=Math.min(maxHealth(),player.health+1);
-   if(it.type==='mana')player.mana=Math.min(100,player.mana+55);
+   if(it.type==='mana')player.mana=Math.min(manaMax(),player.mana+55);
    if(it.type==='form')player.form=8;
    if(it.type==='life')player.lives++;
    score(250);sfx('power');const notices={health:'HEALTH CRYSTAL · +1 HEALTH',mana:'MANA POTION · +55 MANA',form:'SHADOW FORM · 8s INVINCIBLE',life:'1-UP HEART · EXTRA LIFE'};toast(notices[it.type]||'POWER AWAKENED',true)

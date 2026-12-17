@@ -1,6 +1,6 @@
 {
   "name": "super-v",
-  "version": "1.8.0",
+  "version": "1.9.0",
   "private": true,
   "description": "Super V: Shadowbound, a browser platformer",
   "type": "module",

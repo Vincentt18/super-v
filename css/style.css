@@ -153,3 +153,13 @@ body.gfx-lite .touch-btn,body.gfx-lite .hud-box,body.gfx-lite .hud-actions butto
 .panel>*{zoom:var(--panel-zoom,1)}.toast,.hud-hint{zoom:var(--text-zoom,1)}
 .streak{margin:0 0 8px;font-size:13px;font-weight:800;color:#d9cdf0}.streak.hot{color:#ffcf7a}
 .secret-card{border-color:#c48bff99!important;background:linear-gradient(135deg,#2a0f45cc,#14091fcc)!important;box-shadow:0 0 18px #a855f744}
+
+/* Soul Shop upgrades and realm medals */
+.shop-upgrades{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:8px}
+.shop-upgrade{display:flex;flex-direction:column;gap:3px;text-align:left}
+.shop-upgrade small{color:#ddd5e7}
+.shop-upgrade span{color:#f4ce69;font-size:11px}
+.shop-pips{color:#f4ce69;letter-spacing:1px}
+.level-medals{display:flex;flex-wrap:wrap;gap:4px;font-size:10px!important}
+.medal{border:1px solid #ffffff2e;border-radius:4px;padding:1px 5px;color:#8f82a8}
+.medal.on{color:#ffd36d;border-color:#ffd36d88}
